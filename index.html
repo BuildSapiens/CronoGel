@@ -2,7 +2,7 @@
 <html lang="es" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Cronograma Anual Colaborativo</title>
     <!-- Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -23,6 +23,13 @@
         }
     </script>
     <style>
+        /* Ajuste al viewport dinámico de móviles (barras del navegador). */
+        html, body { min-height: 100%; }
+        body { min-height: 100dvh; height: 100dvh; }
+        .custom-scrollbar { overscroll-behavior: contain; }
+        @supports not (height: 100dvh) {
+            body { min-height: 100vh; height: 100vh; }
+        }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -169,102 +176,205 @@
     <!-- FIN AUTH GATE -->
 
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between shrink-0 shadow-sm">
-        <div class="flex items-center space-x-2 sm:space-x-3">
-            <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0">
-                <i class="fa-solid fa-calendar-days text-base sm:text-lg"></i>
+
+<!-- RESPONSIVE TOP NAVIGATION -->
+<header class="bg-white border-b border-slate-200 shadow-sm shrink-0 z-30">
+
+    <!-- Main header row -->
+    <div class="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+
+        <!-- Brand -->
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="bg-indigo-600 text-white rounded-xl shadow-md flex items-center justify-center w-9 h-9 shrink-0">
+                <i class="fa-solid fa-calendar-days"></i>
             </div>
-            <div>
-                <h1 class="font-bold text-sm sm:text-lg text-slate-900 leading-tight">Cronograma Anual</h1>
-                <p class="text-[10px] sm:text-xs text-slate-500 hidden xs:block">Planificador y Línea de Tiempo</p>
+            <div class="min-w-0">
+                <h1 class="font-bold text-sm sm:text-lg text-slate-900 leading-tight truncate">
+                    Cronograma Anual
+                </h1>
+                <p class="hidden sm:block text-xs text-slate-500">
+                    Planificador y Línea de Tiempo
+                </p>
             </div>
         </div>
 
-        <div class="flex items-center space-x-1.5 sm:space-x-3">
-            <div class="flex items-center bg-slate-100 rounded-lg p-0.5 sm:p-1 border border-slate-200">
-                <button onclick="changeYear(-1)" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-600 hover:bg-white rounded shadow-sm transition"><i class="fa-solid fa-chevron-left"></i></button>
-                <span id="currentYearLabel" class="px-2 sm:px-3 font-semibold text-xs sm:text-sm text-slate-800">2026</span>
-                <button onclick="changeYear(1)" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-600 hover:bg-white rounded shadow-sm transition"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
+        <!-- Year selector -->
+        <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 shrink-0">
+            <button onclick="changeYear(-1)"
+                class="px-2.5 py-2 text-sm text-slate-600 hover:bg-white rounded transition"
+                aria-label="Año anterior">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <span id="currentYearLabel"
+                class="px-2 sm:px-3 font-semibold text-xs sm:text-sm text-slate-800">
+                2026
+            </span>
+            <button onclick="changeYear(1)"
+                class="px-2.5 py-2 text-sm text-slate-600 hover:bg-white rounded transition"
+                aria-label="Año siguiente">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
 
-            <div class="hidden md:flex bg-slate-100 rounded-lg p-1 border border-slate-200 text-sm font-medium">
-                <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm transition">Calendario</button>
-                <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Línea de Tiempo</button>
-                <button onclick="switchTab('repository')" id="tabBtn-repository" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Repositorio</button>
-                <button onclick="switchTab('milestones')" id="tabBtn-milestones" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Hitos y Notas</button>
-            </div>
+        <!-- Desktop navigation -->
+        <nav class="hidden lg:flex bg-slate-100 rounded-lg p-1 border border-slate-200 text-sm font-medium shrink-0">
+            <button onclick="switchTab('calendar')" id="tabBtn-calendar"
+                class="px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm">
+                Calendario
+            </button>
+            <button onclick="switchTab('timeline')" id="tabBtn-timeline"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Línea de Tiempo
+            </button>
+            <button onclick="switchTab('repository')" id="tabBtn-repository"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Repositorio
+            </button>
+            <button onclick="switchTab('milestones')" id="tabBtn-milestones"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Hitos y Notas
+            </button>
+        </nav>
 
-            <div class="flex items-center space-x-1.5 sm:space-x-2">
-                
-<button
-id="headerSignOutBtn"
-type="button"
-class="hidden bg-rose-600 hover:bg-rose-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1"
-title="Cerrar sesión">
-<i class="fa-solid fa-right-from-bracket text-xs sm:text-sm"></i>
-<span class="hidden lg:inline text-xs">Salir</span>
-</button>
+        <!-- Secondary actions menu: mobile and tablet -->
+        <details class="relative lg:hidden shrink-0">
+            <summary
+                class="list-none cursor-pointer bg-slate-100 border border-slate-200 rounded-lg w-10 h-10 flex items-center justify-center text-slate-700"
+                aria-label="Más opciones">
+                <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+            </summary>
 
-<button
-id="ownerPasswordSetupBtn"
-type="button"
-class="hidden bg-amber-500 hover:bg-amber-600 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition items-center space-x-1"
-title="Configurar acceso con contraseña">
-<i class="fa-solid fa-key text-xs sm:text-sm"></i>
-<span class="hidden lg:inline text-xs">Configurar acceso</span>
-</button>
+            <div class="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 flex flex-col gap-1">
 
-                <span id="syncStatusBtn" title="Estado de sincronización" aria-live="polite" class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
-                    <i class="fa-solid fa-rotate mr-1 animate-spin"></i> Conectando...
-                </span>
-                <button onclick="exportJSONData()" class="bg-slate-600 hover:bg-slate-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Exportar JSON">
-                    <i class="fa-solid fa-download text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs">Exportar</span>
+                <div id="syncStatusBtn"
+                    title="Estado de sincronización"
+                    aria-live="polite"
+                    class="hidden px-3 py-2 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                    <i class="fa-solid fa-rotate mr-1"></i>
+                    Conectando...
+                </div>
+
+                <button onclick="exportJSONData()"
+                    class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-solid fa-download w-5 text-slate-500"></i>
+                    Exportar JSON
                 </button>
 
-                <!-- NUEVO BOTÓN DE AYUDA / GUÍA -->
-                <a href="guia.html" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Ver Guía de Usuario">
-                    <i class="fa-solid fa-circle-question text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs">Ayuda</span>
+                <a href="guia.html" target="_blank"
+                    class="px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-solid fa-circle-question w-5 text-slate-500"></i>
+                    Ayuda
                 </a>
 
-                <button onclick="openConfigModal()" class="bg-sky-600 hover:bg-sky-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Integración Telegram">
-                    <i class="fa-brands fa-telegram text-base sm:text-lg"></i>
-                    <span class="hidden lg:inline text-xs">Telegram</span>
+                <button onclick="openConfigModal()"
+                    class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-brands fa-telegram w-5 text-slate-500"></i>
+                    Telegram
                 </button>
 
-                <button
-                    data-permission="canEdit"
-                    onclick="openEventModal()"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 sm:px-3.5 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1.5"
-                    title="Nuevo Evento">
-                <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
-                <span class="hidden sm:inline text-xs">Evento</span>
+                <button id="ownerPasswordSetupBtn" type="button"
+                    class="hidden w-full text-left px-3 py-3 rounded-lg hover:bg-amber-50 text-sm items-center gap-3">
+                    <i class="fa-solid fa-key w-5"></i>
+                    Configurar acceso
+                </button>
+
+                <button id="headerSignOutBtn" type="button"
+                    class="hidden w-full text-left px-3 py-3 rounded-lg hover:bg-rose-50 text-rose-700 text-sm items-center gap-3">
+                    <i class="fa-solid fa-right-from-bracket w-5"></i>
+                    Cerrar sesión
+                </button>
+            </div>
+        </details>
+
+        <!-- Desktop secondary actions -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0">
+
+            <span id="syncStatusBtnDesktop"
+                title="Estado de sincronización"
+                aria-live="polite"
+                class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                <i class="fa-solid fa-rotate mr-1 animate-spin"></i>
+                Conectando...
+            </span>
+
+            <button onclick="exportJSONData()"
+                class="bg-slate-600 hover:bg-slate-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Exportar JSON">
+                <i class="fa-solid fa-download"></i>
+                <span class="hidden xl:inline text-xs">Exportar</span>
             </button>
 
-                <button
-    data-permission="canEdit"
-    onclick="openMilestoneModal()"
-    class="bg-emerald-600 hover:bg-emerald-700 text-white p-2 sm:px-3.5 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1.5"
-    title="Nuevo Hito"
->
-    <i class="fa-solid fa-flag text-xs sm:text-sm"></i>
-    <span class="hidden sm:inline text-xs">Hito</span>
-</button>
-            </div>
-        </div>
-    </header>
+            <a href="guia.html" target="_blank"
+                class="bg-slate-600 hover:bg-slate-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Ayuda">
+                <i class="fa-solid fa-circle-question"></i>
+                <span class="hidden xl:inline text-xs">Ayuda</span>
+            </a>
 
-    <!-- Mobile Tabs -->
-    <div class="md:hidden flex bg-white border-b border-slate-200 px-2 py-2 text-xs font-medium justify-around shrink-0 overflow-x-auto custom-scrollbar space-x-2">
-        <button onclick="switchTab('calendar')" id="mobTabBtn-calendar" class="text-indigo-600 font-bold pb-1 border-b-2 border-indigo-600 shrink-0 px-3 whitespace-nowrap">Calendario</button>
-        <button onclick="switchTab('timeline')" id="mobTabBtn-timeline" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Línea de Tiempo</button>
-        <button onclick="switchTab('repository')" id="mobTabBtn-repository" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Repositorio</button>
-        <button onclick="switchTab('milestones')" id="mobTabBtn-milestones" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Hitos y Notas</button>
+            <button onclick="openConfigModal()"
+                class="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Telegram">
+                <i class="fa-brands fa-telegram"></i>
+                <span class="hidden xl:inline text-xs">Telegram</span>
+            </button>
+
+            <button id="ownerPasswordSetupBtnDesktop" type="button"
+                class="hidden bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-lg text-sm shadow-sm items-center gap-1">
+                <i class="fa-solid fa-key"></i>
+                <span class="hidden xl:inline">Configurar acceso</span>
+            </button>
+
+            <button id="headerSignOutBtnDesktop" type="button"
+                class="hidden bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-lg text-sm shadow-sm items-center gap-1">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="hidden xl:inline">Salir</span>
+            </button>
+        </div>
     </div>
 
-    <!-- Main Content Area -->
+    <!-- Main creation actions -->
+    <div class="flex items-center gap-2 px-3 pb-2.5">
+        <button data-permission="canEdit"
+            onclick="openEventModal()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            Evento
+        </button>
+
+        <button data-permission="canEdit"
+            onclick="openMilestoneModal()"
+            class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-3 py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-flag"></i>
+            Hito
+        </button>
+    </div>
+</header>
+
+<!-- Mobile and tablet tabs -->
+<nav class="lg:hidden flex bg-white border-b border-slate-200 px-2 py-2 shrink-0 overflow-x-auto custom-scrollbar gap-1"
+    aria-label="Navegación principal">
+
+    <button onclick="switchTab('calendar')" id="mobTabBtn-calendar"
+        class="flex-1 min-w-fit text-indigo-600 font-bold pb-1 border-b-2 border-indigo-600 px-3 py-2 text-xs whitespace-nowrap">
+        Calendario
+    </button>
+
+    <button onclick="switchTab('timeline')" id="mobTabBtn-timeline"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Línea de Tiempo
+    </button>
+
+    <button onclick="switchTab('repository')" id="mobTabBtn-repository"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Repositorio
+    </button>
+
+    <button onclick="switchTab('milestones')" id="mobTabBtn-milestones"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Hitos y Notas
+    </button>
+</nav>
+
     <main class="flex-1 overflow-hidden flex flex-col">
         <!-- TAB 1: CALENDAR VIEW -->
         <div id="tab-calendar" class="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar">
@@ -868,6 +978,7 @@ async function checkUserMembership(user) {
     // Mostrar configuración de contraseña solo al propietario
     // que todavía utiliza exclusivamente Google.
     const ownerPasswordSetupBtn = document.getElementById('ownerPasswordSetupBtn');
+    const ownerPasswordSetupBtnDesktop = document.getElementById('ownerPasswordSetupBtnDesktop');
 
     const hasGoogleProvider = user.providerData.some(
         provider => provider.providerId === 'google.com'
@@ -883,8 +994,10 @@ async function checkUserMembership(user) {
         !hasPasswordProvider
     ) {
         ownerPasswordSetupBtn.classList.remove('hidden');
+        ownerPasswordSetupBtnDesktop?.classList.remove('hidden');
     } else {
         ownerPasswordSetupBtn.classList.add('hidden');
+        ownerPasswordSetupBtnDesktop?.classList.add('hidden');
     }
 
     // Aplicar los permisos correspondientes al rol confirmado.
@@ -916,19 +1029,22 @@ function initFirebase() {
 
         const loginButton = document.getElementById('googleSignInBtn');
         const headerSignOutBtn = document.getElementById('headerSignOutBtn');
+        const headerSignOutBtnDesktop = document.getElementById('headerSignOutBtnDesktop');
 
-headerSignOutBtn.addEventListener('click', async () => {
-    headerSignOutBtn.disabled = true;
+        const handleHeaderSignOut = async (button) => {
+            if (button) button.disabled = true;
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error('Error cerrando sesión:', error);
+                showAuthStatus('No se pudo cerrar la sesión. Inténtalo de nuevo.');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        };
 
-    try {
-        await signOut(auth);
-    } catch (error) {
-        console.error('Error cerrando sesión:', error);
-        showAuthStatus('No se pudo cerrar la sesión. Inténtalo de nuevo.');
-    } finally {
-        headerSignOutBtn.disabled = false;
-    }
-});
+        headerSignOutBtn?.addEventListener('click', () => handleHeaderSignOut(headerSignOutBtn));
+        headerSignOutBtnDesktop?.addEventListener('click', () => handleHeaderSignOut(headerSignOutBtnDesktop));
 
         loginButton.addEventListener('click', async () => {
             loginButton.disabled = true;
@@ -1055,7 +1171,7 @@ headerSignOutBtn.addEventListener('click', async () => {
             ownerPasswordSetupSubmitBtn.disabled = false;
         }
 
-        ownerPasswordSetupBtn.addEventListener('click', () => {
+        const openOwnerPasswordSetup = () => {
             const user = auth.currentUser;
 
             if (
@@ -1068,7 +1184,11 @@ headerSignOutBtn.addEventListener('click', async () => {
             }
 
             ownerPasswordSetupModal.classList.remove('hidden');
-        });
+        };
+
+        ownerPasswordSetupBtn.addEventListener('click', openOwnerPasswordSetup);
+        document.getElementById('ownerPasswordSetupBtnDesktop')
+            ?.addEventListener('click', openOwnerPasswordSetup);
 
         ownerPasswordSetupCloseBtn.addEventListener('click', closeOwnerPasswordModal);
         ownerPasswordSetupCancelBtn.addEventListener('click', closeOwnerPasswordModal);
@@ -1168,6 +1288,7 @@ ownerPasswordSetupForm.addEventListener('submit', async (event) => {
         currentUser = updatedUser;
 
         ownerPasswordSetupBtn.classList.add('hidden');
+        document.getElementById('ownerPasswordSetupBtnDesktop')?.classList.add('hidden');
 
         showOwnerPasswordStatus(
             'Contraseña vinculada correctamente. Se conserva tu cuenta original.',
@@ -1287,10 +1408,14 @@ ownerPasswordSetupForm.addEventListener('submit', async (event) => {
             currentUser = user;
 
             const headerSignOutBtn = document.getElementById('headerSignOutBtn');
+            const headerSignOutBtnDesktop = document.getElementById('headerSignOutBtnDesktop');
             const ownerPasswordSetupBtn = document.getElementById('ownerPasswordSetupBtn');
+            const ownerPasswordSetupBtnDesktop = document.getElementById('ownerPasswordSetupBtnDesktop');
 
             headerSignOutBtn.classList.toggle('hidden', !user);
+            headerSignOutBtnDesktop?.classList.toggle('hidden', !user);
             ownerPasswordSetupBtn.classList.add('hidden');
+            ownerPasswordSetupBtnDesktop?.classList.add('hidden');
 
             currentRole = null;
 
@@ -1321,6 +1446,7 @@ ownerPasswordSetupForm.addEventListener('submit', async (event) => {
 
         currentRole = null;
         ownerPasswordSetupBtn.classList.add('hidden');
+        document.getElementById('ownerPasswordSetupBtnDesktop')?.classList.add('hidden');
 
         updateRoleUI();
         renderAll();
@@ -1342,8 +1468,10 @@ ownerPasswordSetupForm.addEventListener('submit', async (event) => {
     }
 }
         function updateSyncUI(mode, label) {
-            const btn = document.getElementById('syncStatusBtn');
-            if (!btn) return;
+            const buttons = [
+                document.getElementById('syncStatusBtn'),
+                document.getElementById('syncStatusBtnDesktop')
+            ].filter(Boolean);
 
             const isConnected = mode === 'cloud' && label === 'Firebase Conectado';
             const color = isConnected
@@ -1354,8 +1482,12 @@ ownerPasswordSetupForm.addEventListener('submit', async (event) => {
                 ? 'fa-circle text-emerald-500'
                 : 'fa-triangle-exclamation text-amber-500';
 
-            btn.innerHTML = `<i class="fa-solid ${icon} mr-1.5 text-[8px]"></i> ${label}`;
-            btn.className = `hidden xl:inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-medium ${color}`;
+            buttons.forEach((btn) => {
+                btn.innerHTML = `<i class="fa-solid ${icon} mr-1.5 text-[8px]"></i> ${label}`;
+                btn.className = btn.id === 'syncStatusBtnDesktop'
+                    ? `hidden xl:inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-medium ${color}`
+                    : `items-center px-3 py-2 rounded-lg text-xs font-medium ${color}`;
+            });
         }
 
 function setupFirestoreListeners() {

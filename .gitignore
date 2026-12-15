@@ -11,3 +11,4 @@ firebase-debug.log
 *.backup
 *.patch
 *.recovered
+.vercel

@@ -123,7 +123,7 @@
                 </button>
             </form>
 
-            <div class="relative my-5">
+            <div class="relative my-5 hidden">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-slate-200"></div>
                 </div>
@@ -133,7 +133,7 @@
             </div>
 
             <button id="googleSignInBtn" type="button"
-                class="w-full flex items-center justify-center gap-3 border border-slate-300 rounded-xl px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50 transition">
+                class="hidden w-full flex items-center justify-center gap-3 border border-slate-300 rounded-xl px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50 transition">
                 <i class="fa-brands fa-google text-lg"></i>
                 Continuar con Google
             </button>
@@ -267,7 +267,7 @@
                 </a>
 
                 <button onclick="openConfigModal()"
-                    class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    class="hidden w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
                     <i class="fa-brands fa-telegram w-5 text-slate-500"></i>
                     Telegram
                 </button>
@@ -312,7 +312,7 @@
             </a>
 
             <button onclick="openConfigModal()"
-                class="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                class="hidden bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg text-sm shadow-sm"
                 title="Telegram">
                 <i class="fa-brands fa-telegram"></i>
                 <span class="hidden xl:inline text-xs">Telegram</span>
@@ -384,7 +384,7 @@
                         <h2 class="text-sm sm:text-base font-bold text-slate-900">Vista Anual de 12 Meses</h2>
                         <p class="text-[11px] sm:text-xs text-slate-500">Muestra franjas de color superiores por evento concurrente + abreviaturas de 3 caracteres.</p>
                     </div>
-                    <button onclick="sendMonthToTelegram()" class="bg-sky-50 text-sky-700 hover:bg-sky-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center w-full sm:w-auto">
+                    <button onclick="sendMonthToTelegram()" class="hidden bg-sky-50 text-sky-700 hover:bg-sky-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center w-full sm:w-auto">
                         <i class="fa-brands fa-telegram mr-1.5 text-sm"></i> Resumen a Telegram
                     </button>
                 </div>

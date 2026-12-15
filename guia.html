@@ -1,134 +1,622 @@
 <!DOCTYPE html>
 <html lang="es" class="h-full">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guía de Usuario - Cronograma Anual</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } }
-            }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Manual de usuario de CRONOGEL: planificación anual colaborativa.">
+  <title>Ayuda y documentación | CRONOGEL</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
-    </script>
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body { font-family: Inter, sans-serif; }
+    .doc-link.active { background:#eef2ff; color:#4338ca; font-weight:700; }
+    .doc-link { transition:all .15s ease; }
+    .doc-link:hover { background:#f1f5f9; }
+    .section-card { scroll-margin-top:100px; }
+    .step-number {
+      width:30px;height:30px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      border-radius:9px;background:#eef2ff;color:#4f46e5;
+      font-size:12px;font-weight:800;
+    }
+    .app-chip {
+      display:inline-flex;align-items:center;gap:7px;
+      padding:7px 11px;border:1px solid #e2e8f0;
+      border-radius:9px;background:white;font-size:11px;font-weight:600;
+    }
+    .swatch { width:13px;height:13px;border-radius:50%;display:inline-block; }
+    .custom-scrollbar::-webkit-scrollbar { width:6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background:#cbd5e1;border-radius:8px; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-full font-sans pb-12">
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200 px-4 py-4 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
-                    <i class="fa-solid fa-book text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-lg text-slate-900 leading-tight">Guía de Usuario</h1>
-                    <p class="text-xs text-slate-500">Cronograma Anual Colaborativo</p>
-                </div>
-            </div>
-            <a href="index.html" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center shadow-sm">
-                <i class="fa-solid fa-arrow-left mr-2"></i> Volver a la App
-            </a>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+        <i class="fa-solid fa-calendar-days text-lg"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="font-extrabold text-slate-900 tracking-tight">CRONOGEL</div>
+        <div class="text-[10px] text-slate-500 font-medium">Centro de ayuda</div>
+      </div>
+    </div>
+
+    <a href="index.html"
+       class="shrink-0 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 sm:px-4 py-2.5 text-xs font-bold transition shadow-sm">
+      <i class="fa-solid fa-arrow-left"></i>
+      <span class="hidden sm:inline">Volver a la aplicación</span>
+      <span class="sm:hidden">Volver</span>
+    </a>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-9">
+  <div class="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-7">
+
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+        <div class="px-3 pt-2 pb-3 text-[10px] uppercase tracking-widest font-extrabold text-slate-400">
+          Documentación
         </div>
-    </header>
+        <nav class="space-y-1 text-xs" id="docNavigation">
+          <a class="doc-link active flex items-center gap-3 rounded-lg px-3 py-2.5" href="#inicio">
+            <i class="fa-solid fa-house w-4 text-center"></i> Introducción
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#acceso">
+            <i class="fa-solid fa-shield-halved w-4 text-center"></i> Acceso y seguridad
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#interfaz">
+            <i class="fa-solid fa-table-columns w-4 text-center"></i> Conocer la interfaz
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#calendario">
+            <i class="fa-regular fa-calendar w-4 text-center"></i> Calendario
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#timeline">
+            <i class="fa-solid fa-timeline w-4 text-center"></i> Línea de tiempo
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#repositorio">
+            <i class="fa-solid fa-database w-4 text-center"></i> Repositorio
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#hitos">
+            <i class="fa-solid fa-flag w-4 text-center"></i> Hitos y notas
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#crear">
+            <i class="fa-solid fa-circle-plus w-4 text-center"></i> Crear y editar
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#permisos">
+            <i class="fa-solid fa-users w-4 text-center"></i> Roles y permisos
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#datos">
+            <i class="fa-solid fa-cloud-arrow-down w-4 text-center"></i> Datos y exportación
+          </a>
+          <a class="doc-link flex items-center gap-3 rounded-lg px-3 py-2.5" href="#problemas">
+            <i class="fa-solid fa-circle-question w-4 text-center"></i> Ayuda y problemas
+          </a>
+        </nav>
 
-    <!-- Container -->
-    <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+        <div class="border-t border-slate-100 mt-3 pt-3 px-3">
+          <div class="text-[10px] text-slate-400 leading-relaxed">
+            Manual de usuario<br>
+            CRONOGEL · Planificación colaborativa
+          </div>
+        </div>
+      </div>
+    </aside>
 
-        <!-- Banner Intro -->
-        <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-lg space-y-3">
-            <span class="px-3 py-1 bg-indigo-500/30 border border-indigo-400/30 rounded-full text-xs font-semibold text-indigo-200">Manual Operativo</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold">Planificación y Seguimiento Visual</h2>
-            <p class="text-sm text-slate-300 leading-relaxed">Esta aplicación está diseñada para coordinar eventos, proyectos e hitos anuales en equipos colaborativos. Es compatible con ordenadores de escritorio, tablets y dispositivos móviles.</p>
+    <main class="min-w-0 space-y-6">
+
+      <!-- INTRODUCCIÓN -->
+      <section id="inicio" class="section-card overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-slate-950 px-6 sm:px-9 py-9 sm:py-12 relative overflow-hidden">
+          <div class="absolute -right-10 -top-20 w-64 h-64 rounded-full bg-indigo-600/20 blur-3xl"></div>
+          <div class="relative">
+            <span class="inline-flex items-center gap-2 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-book-open"></i> Manual de usuario
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-5 tracking-tight">
+              Planifica. Coordina.<br><span class="text-indigo-400">Avanza.</span>
+            </h1>
+            <p class="text-sm text-slate-300 mt-4 max-w-xl leading-relaxed">
+              CRONOGEL centraliza la planificación anual de tu equipo en un espacio compartido.
+              Organiza eventos, fechas clave y tareas intermedias, y consulta toda la actividad desde diferentes perspectivas.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-7">
+              <span class="app-chip"><i class="fa-regular fa-calendar text-indigo-600"></i> Calendario anual</span>
+              <span class="app-chip"><i class="fa-solid fa-timeline text-indigo-600"></i> Línea temporal</span>
+              <span class="app-chip"><i class="fa-solid fa-users text-indigo-600"></i> Colaboración</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Sección 1 -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div class="flex items-center space-x-3 text-indigo-600 border-b border-slate-100 pb-3">
-                <i class="fa-solid fa-cloud text-xl"></i>
-                <h3 class="font-bold text-lg text-slate-900">1. Modos de Almacenamiento (Nube / Local)</h3>
-            </div>
-            <p class="text-sm text-slate-600">En la esquina superior derecha de la aplicación se muestra el indicador de estado del almacenamiento:</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                        <i class="fa-solid fa-circle text-[8px] text-emerald-500 mr-2"></i> Firebase Conectado (Nube)
-                    </span>
-                    <p class="text-xs text-slate-600">Los datos se guardan y sincronizan en tiempo real con el servidor. Todos los compañeros con acceso verán los cambios al instante.</p>
-                </div>
-                <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-2">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                        <i class="fa-solid fa-hard-drive mr-2 text-amber-600"></i> Modo Local
-                    </span>
-                    <p class="text-xs text-slate-600">Si estás en un equipo sin conexión o con red corporativa restringida, los cambios se guardan localmente en el navegador de tu dispositivo.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sección 2 -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div class="flex items-center space-x-3 text-indigo-600 border-b border-slate-100 pb-3">
-                <i class="fa-solid fa-file-arrow-up text-xl"></i>
-                <h3 class="font-bold text-lg text-slate-900">2. Exportación e Importación de Datos (JSON)</h3>
-            </div>
-            <p class="text-sm text-slate-600">Diseñado para mover tu planificación entre redes corporativas aisladas y dispositivos personales (iPad, móvil):</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                    <div class="font-bold text-slate-900 flex items-center space-x-2">
-                        <i class="fa-solid fa-download text-indigo-600"></i>
-                        <span>Exportar JSON (Backup)</span>
-                    </div>
-                    <p class="text-slate-600">Descarga un archivo con una copia exacta de todos tus registros. Úsalo antes de borrar la memoria del navegador o para transferir datos.</p>
-                </div>
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                    <div class="font-bold text-slate-900 flex items-center space-x-2">
-                        <i class="fa-solid fa-upload text-indigo-600"></i>
-                        <span>Importar JSON</span>
-                    </div>
-                    <p class="text-slate-600">Selecciona un archivo `.json` previamente exportado para restaurar o cargar instantáneamente toda la línea de tiempo en cualquier equipo.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sección 3 -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div class="flex items-center space-x-3 text-indigo-600 border-b border-slate-100 pb-3">
-                <i class="fa-solid fa-layer-group text-xl"></i>
-                <h3 class="font-bold text-lg text-slate-900">3. Vistas Disponibles</h3>
-            </div>
-            <div class="space-y-4 text-xs">
-                <div class="border-l-4 border-indigo-600 pl-4 py-1 space-y-1">
-                    <h4 class="font-bold text-sm text-slate-900">📅 Calendario Anual (12 Meses)</h4>
-                    <p class="text-slate-600">Muestra la cuadrícula de 12 meses con franjas de colores en la parte superior de cada casilla diaria según los eventos programados. Haz clic sobre cualquier día para ver el desglose o crear registros en esa fecha.</p>
-                </div>
-                <div class="border-l-4 border-sky-600 pl-4 py-1 space-y-1">
-                    <h4 class="font-bold text-sm text-slate-900">📈 Línea de Tiempo (Timeline Vertical)</h4>
-                    <p class="text-slate-600">Eje temporal continuo de 365 días. Muestra bloques verticales extendidos (180px) con texto vertical abreviado. Al pasar el ratón o pulsar en la pantalla táctil sobre un bloque, se despliega una tarjeta de información completa (*tooltip*).</p>
-                </div>
-                <div class="border-l-4 border-amber-600 pl-4 py-1 space-y-1">
-                    <h4 class="font-bold text-sm text-slate-900">🗄️ Repositorio General</h4>
-                    <p class="text-slate-600">Buscador en tiempo real para filtrar, editar o borrar eventos e hitos fácilmente.</p>
-                </div>
-                <div class="border-l-4 border-emerald-600 pl-4 py-1 space-y-1">
-                    <h4 class="font-bold text-sm text-slate-900">🚩 Hitos y Notas</h4>
-                    <p class="text-slate-600">Panel dedicado únicamente a fechas clave aisladas (🚩) y mini-hitos secundarios integrados en eventos (📌).</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Botón Volver Abajo -->
-        <div class="text-center pt-4">
-            <a href="index.html" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition">
-                <i class="fa-solid fa-calendar-days mr-2"></i> Acceder a la Aplicación
-            </a>
+        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div class="p-5">
+            <div class="text-indigo-600 text-xl mb-2"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="font-bold text-sm">Visión global</div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Consulta el año y localiza las actividades de un vistazo.</p>
+          </div>
+          <div class="p-5">
+            <div class="text-emerald-600 text-xl mb-2"><i class="fa-solid fa-flag"></i></div>
+            <div class="font-bold text-sm">Seguimiento</div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Identifica hitos y momentos importantes.</p>
+          </div>
+          <div class="p-5">
+            <div class="text-slate-600 text-xl mb-2"><i class="fa-solid fa-cloud"></i></div>
+            <div class="font-bold text-sm">Datos compartidos</div>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Trabaja sobre la información centralizada en la nube.</p>
+          </div>
         </div>
+      </section>
+
+      <!-- ACCESO -->
+      <section id="acceso" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Acceso y seguridad</h2>
+            <p class="text-xs text-slate-500">Identificación antes de entrar en la aplicación</p>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Para utilizar CRONOGEL necesitas una cuenta autorizada. El acceso se realiza mediante correo electrónico y contraseña.
+          La aplicación exige que el correo esté verificado.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">Pantalla de acceso · Representación de los campos</div>
+          <div class="max-w-sm mx-auto bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex justify-center mb-3">
+              <div class="w-11 h-11 bg-indigo-600 text-white rounded-xl flex items-center justify-center"><i class="fa-solid fa-calendar-days text-xl"></i></div>
+            </div>
+            <div class="text-center font-extrabold text-slate-900">Cronogel</div>
+            <div class="text-center text-[10px] text-slate-500 mb-4">Planificación anual colaborativa</div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Correo electrónico</label>
+            <div class="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-400 mb-3">nombre@correo.com</div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">Contraseña</label>
+            <div class="border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-400 mb-3">••••••••••</div>
+            <div class="bg-indigo-600 text-white text-center rounded-lg py-2.5 text-xs font-bold">Iniciar sesión</div>
+            <div class="text-center text-indigo-600 text-[10px] mt-3 font-semibold">¿Has olvidado tu contraseña?</div>
+          </div>
+          <p class="text-[10px] text-slate-400 text-center mt-3">Esquema ilustrativo, no es una captura de la aplicación.</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex gap-3">
+            <span class="step-number">1</span>
+            <div><h3 class="font-bold text-sm">Introduce tus credenciales</h3><p class="text-xs text-slate-500 mt-1">Escribe el correo electrónico y la contraseña asociados a tu cuenta.</p></div>
+          </div>
+          <div class="flex gap-3">
+            <span class="step-number">2</span>
+            <div><h3 class="font-bold text-sm">Verifica tu correo</h3><p class="text-xs text-slate-500 mt-1">La cuenta debe tener el correo electrónico verificado para acceder.</p></div>
+          </div>
+          <div class="flex gap-3">
+            <span class="step-number">3</span>
+            <div><h3 class="font-bold text-sm">Accede a tu planificación</h3><p class="text-xs text-slate-500 mt-1">Una vez comprobada tu autorización, se cargarán los datos a los que tienes permiso de acceso.</p></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3">
+          <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+          <div class="text-xs text-amber-900 leading-relaxed">
+            <strong>¿Has olvidado tu contraseña?</strong><br>
+            Utiliza el enlace de recuperación de la pantalla de acceso y sigue las instrucciones que recibas por correo electrónico.
+          </div>
+        </div>
+        <div class="text-xs text-slate-500">El acceso con Google no se presenta como método disponible en la interfaz actual.</div>
+      </section>
+
+      <!-- INTERFAZ -->
+      <section id="interfaz" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-table-columns"></i></div>
+          <div>
+            <h2 class="font-extrabold text-lg">Conocer la interfaz</h2>
+            <p class="text-xs text-slate-500">Los elementos principales de navegación</p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center gap-2 text-indigo-600 mb-2"><i class="fa-solid fa-calendar-days"></i><strong class="text-sm text-slate-800">Pestañas de navegación</strong></div>
+            <p class="text-xs text-slate-500 leading-relaxed">Permiten alternar entre Calendario, Línea de Tiempo, Repositorio e Hitos y Notas.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center gap-2 text-indigo-600 mb-2"><i class="fa-solid fa-circle-plus"></i><strong class="text-sm text-slate-800">Acciones principales</strong></div>
+            <p class="text-xs text-slate-500 leading-relaxed">Los botones Evento y Hito permiten incorporar nuevos registros cuando tu rol tiene permiso de edición.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center gap-2 text-slate-600 mb-2"><i class="fa-solid fa-cloud"></i><strong class="text-sm text-slate-800">Estado de sincronización</strong></div>
+            <p class="text-xs text-slate-500 leading-relaxed">El indicador informa del estado de conexión con Firebase y de posibles incidencias de autorización.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center gap-2 text-slate-600 mb-2"><i class="fa-solid fa-ellipsis-vertical"></i><strong class="text-sm text-slate-800">Menú de opciones</strong></div>
+            <p class="text-xs text-slate-500 leading-relaxed">En pantallas pequeñas agrupa acciones como exportación, ayuda y cierre de sesión.</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-extrabold mb-3">Navegación principal</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="app-chip text-indigo-700 border-indigo-200 bg-indigo-50"><i class="fa-regular fa-calendar"></i> Calendario</span>
+            <span class="app-chip"><i class="fa-solid fa-timeline"></i> Línea de Tiempo</span>
+            <span class="app-chip"><i class="fa-solid fa-database"></i> Repositorio</span>
+            <span class="app-chip"><i class="fa-solid fa-flag"></i> Hitos y Notas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDARIO -->
+      <section id="calendario" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-regular fa-calendar"></i></div>
+          <div><h2 class="font-extrabold text-lg">Calendario anual</h2><p class="text-xs text-slate-500">La visión general de los doce meses</p></div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">El calendario presenta el año completo mediante una cuadrícula de doce meses. Cada mes muestra sus días y la actividad planificada.</p>
+
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">ENE</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">FEB</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">MAR</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">ABR</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">MAY</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">JUN</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">JUL</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">AGO</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">SEP</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">OCT</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">NOV</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-emerald-400"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-2">
+            <div class="text-[9px] font-extrabold text-slate-500 mb-2">DIC</div>
+            <div class="grid grid-cols-4 gap-1">
+              <span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-slate-200"></span><span class="h-2 rounded-sm bg-indigo-500"></span><span class="h-2 rounded-sm bg-emerald-400"></span><span class="h-2 rounded-sm bg-slate-200"></span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400">Representación conceptual de la cuadrícula anual; no reproduce datos reales.</p>
+
+        <div class="space-y-3">
+          <div class="flex gap-3"><span class="step-number">1</span><p class="text-xs text-slate-600">Localiza el mes y el día que quieras consultar.</p></div>
+          <div class="flex gap-3"><span class="step-number">2</span><p class="text-xs text-slate-600">Selecciona un día para abrir su ventana de detalle.</p></div>
+          <div class="flex gap-3"><span class="step-number">3</span><p class="text-xs text-slate-600">Consulta los eventos e hitos asociados a esa fecha.</p></div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-900">
+          <strong><i class="fa-solid fa-lightbulb mr-1"></i> Consejo</strong><br>
+          Utiliza el calendario para detectar coincidencias y tener una visión rápida de la distribución de actividades.
+        </div>
+      </section>
+
+      <!-- TIMELINE -->
+      <section id="timeline" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-timeline"></i></div>
+          <div><h2 class="font-extrabold text-lg">Línea de tiempo</h2><p class="text-xs text-slate-500">La evolución temporal de la planificación</p></div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">La línea temporal representa el año desde enero hasta diciembre. Los eventos e hitos se sitúan en función de sus fechas para facilitar la lectura de la planificación.</p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-hidden">
+          <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-3"><span>ENERO</span><span>JUNIO</span><span>DICIEMBRE</span></div>
+          <div class="h-1.5 bg-slate-300 rounded-full relative mb-5">
+            <span class="absolute left-[8%] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-indigo-100"></span>
+            <span class="absolute left-[42%] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
+            <span class="absolute left-[76%] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-sky-500 ring-4 ring-sky-100"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="border-l-4 border-indigo-500 bg-white rounded-r-lg p-2 text-[10px]"><strong>Evento</strong><div class="text-slate-400 mt-1">Periodo planificado</div></div>
+            <div class="border-l-4 border-emerald-500 bg-white rounded-r-lg p-2 text-[10px]"><strong>Hito</strong><div class="text-slate-400 mt-1">Fecha clave</div></div>
+            <div class="border-l-4 border-sky-500 bg-white rounded-r-lg p-2 text-[10px]"><strong>Actividad</strong><div class="text-slate-400 mt-1">Seguimiento</div></div>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400">Esquema ilustrativo, no representa registros reales.</p>
+
+        <ul class="text-xs text-slate-600 space-y-2 list-disc pl-5">
+          <li>La línea abarca el año completo.</li>
+          <li>Los bloques permiten identificar visualmente los registros.</li>
+          <li>En ordenador puedes situar el cursor sobre un bloque para consultar información.</li>
+          <li>En dispositivos táctiles puedes tocar el bloque para mostrar su información.</li>
+          <li>El selector trimestral permite consultar el detalle de Q1, Q2, Q3 y Q4.</li>
+        </ul>
+      </section>
+
+      <!-- REPOSITORIO -->
+      <section id="repositorio" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-database"></i></div>
+          <div><h2 class="font-extrabold text-lg">Repositorio general</h2><p class="text-xs text-slate-500">Consulta y gestión de registros</p></div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">El repositorio reúne los eventos e hitos registrados. Es la vista adecuada cuando necesitas localizar un elemento concreto o gestionar sus datos.</p>
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 p-3 flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+            <span class="text-xs text-slate-400">Buscar evento o hito...</span>
+          </div>
+          <div class="p-3 space-y-2">
+            <div class="flex items-center justify-between border border-slate-100 rounded-lg p-3">
+              <div><div class="text-xs font-bold">Ejemplo de evento</div><div class="text-[10px] text-slate-400 mt-1">Registro ilustrativo</div></div>
+              <span class="text-[10px] text-indigo-600 font-bold">Evento</span>
+            </div>
+            <div class="flex items-center justify-between border border-slate-100 rounded-lg p-3">
+              <div><div class="text-xs font-bold">Ejemplo de hito</div><div class="text-[10px] text-slate-400 mt-1">Registro ilustrativo</div></div>
+              <span class="text-[10px] text-emerald-600 font-bold">Hito</span>
+            </div>
+          </div>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-2 list-disc pl-5">
+          <li>Utiliza el buscador para filtrar los registros.</li>
+          <li>Consulta los detalles del elemento que necesites.</li>
+          <li>Los usuarios con permiso de edición pueden modificar o eliminar registros.</li>
+        </ul>
+      </section>
+
+      <!-- HITOS -->
+      <section id="hitos" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-flag"></i></div>
+          <div><h2 class="font-extrabold text-lg">Hitos y notas</h2><p class="text-xs text-slate-500">Puntos de control y fechas relevantes</p></div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="border border-emerald-200 bg-emerald-50/50 rounded-xl p-4">
+            <div class="text-emerald-700 text-xl mb-2"><i class="fa-solid fa-flag"></i></div>
+            <h3 class="font-bold text-sm">Hito principal</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Registro independiente asociado a una fecha específica, con título, abreviatura y comentario.</p>
+          </div>
+          <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4">
+            <div class="text-indigo-700 text-xl mb-2"><i class="fa-solid fa-thumbtack"></i></div>
+            <h3 class="font-bold text-sm">Mini-hito</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Punto intermedio incorporado dentro de un evento para destacar una fecha o paso relevante.</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">La vista Hitos y Notas permite consultar cronológicamente los hitos independientes y los mini-hitos asociados a eventos.</p>
+      </section>
+
+      <!-- CREAR -->
+      <section id="crear" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-circle-plus"></i></div>
+          <div><h2 class="font-extrabold text-lg">Crear y editar registros</h2><p class="text-xs text-slate-500">Cómo incorporar información a CRONOGEL</p></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center"><i class="fa-solid fa-plus text-xs"></i></span><h3 class="font-extrabold text-base">Crear un evento</h3></div>
+          <p class="text-xs text-slate-500">Pulsa el botón Evento. Se abrirá el formulario de creación.</p>
+          <div class="grid sm:grid-cols-2 gap-2">
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Título del evento</strong><p class="text-[11px] text-slate-500 mt-1">Nombre identificativo de la actividad.</p></div>
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Abreviatura</strong><p class="text-[11px] text-slate-500 mt-1">Código obligatorio de hasta tres caracteres.</p></div>
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Fecha de inicio y fin</strong><p class="text-[11px] text-slate-500 mt-1">Define el periodo que ocupa el evento.</p></div>
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Color</strong><p class="text-[11px] text-slate-500 mt-1">Selecciona un color para identificarlo visualmente.</p></div>
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Categoría</strong><p class="text-[11px] text-slate-500 mt-1">Campo opcional para clasificar el evento.</p></div>
+            <div class="border border-slate-200 rounded-lg p-3"><strong class="text-xs">Descripción</strong><p class="text-[11px] text-slate-500 mt-1">Añade información complementaria.</p></div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+            <div class="font-bold text-xs text-indigo-900 mb-1"><i class="fa-solid fa-thumbtack mr-1"></i> Mini-hitos del evento</div>
+            <p class="text-xs text-indigo-800 leading-relaxed">Puedes incorporar mini-hitos mediante «Añadir Sub-hito». Sirven para señalar fechas intermedias dentro del periodo del evento.</p>
+          </div>
+          <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Revisa la información y pulsa <strong>Guardar Evento</strong>. Para descartar el formulario, utiliza Cancelar.</div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-5 space-y-4">
+          <div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-flag text-xs"></i></span><h3 class="font-extrabold text-base">Crear un hito principal</h3></div>
+          <p class="text-xs text-slate-500">Pulsa el botón Hito. Completa los campos del formulario:</p>
+          <ul class="text-xs text-slate-600 space-y-2 list-disc pl-5">
+            <li><strong>Título:</strong> identifica el punto de control.</li>
+            <li><strong>Abreviatura:</strong> código de hasta tres caracteres.</li>
+            <li><strong>Fecha específica:</strong> día en que tendrá lugar.</li>
+            <li><strong>Comentario / Nota:</strong> información explicativa del hito.</li>
+          </ul>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-3 text-xs text-emerald-900">Pulsa <strong>Guardar Hito</strong> para registrar la información.</div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-5">
+          <h3 class="font-bold text-sm mb-2">Editar o eliminar</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Desde las vistas de gestión puedes acceder a las acciones disponibles para cada registro. Estas operaciones requieren permiso de edición. Antes de eliminar, comprueba que has seleccionado el elemento correcto.</p>
+        </div>
+      </section>
+
+      <!-- PERMISOS -->
+      <section id="permisos" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+          <div><h2 class="font-extrabold text-lg">Roles y permisos</h2><p class="text-xs text-slate-500">Cada usuario dispone de permisos según su perfil</p></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead><tr class="bg-slate-50 text-slate-500"><th class="p-3 rounded-l-lg">Perfil</th><th class="p-3">Consultar</th><th class="p-3">Editar</th><th class="p-3 rounded-r-lg">Gestionar miembros</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-bold">Owner</td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td></tr>
+              <tr><td class="p-3 font-bold">Editor</td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td><td class="p-3 text-slate-300"><i class="fa-solid fa-minus"></i></td></tr>
+              <tr><td class="p-3 font-bold">Viewer</td><td class="p-3 text-emerald-600"><i class="fa-solid fa-check"></i></td><td class="p-3 text-slate-300"><i class="fa-solid fa-minus"></i></td><td class="p-3 text-slate-300"><i class="fa-solid fa-minus"></i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[10px] text-slate-400">Matriz de permisos definida en la aplicación. No representa una pantalla de administración de usuarios.</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 leading-relaxed">
+          Los controles de edición se muestran u ocultan según el perfil. Las operaciones también comprueban los permisos antes de ejecutarse.
+        </div>
+      </section>
+
+      <!-- DATOS -->
+      <section id="datos" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+          <div><h2 class="font-extrabold text-lg">Datos y exportación</h2><p class="text-xs text-slate-500">Almacenamiento centralizado y copias de seguridad</p></div>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">CRONOGEL utiliza Firebase Firestore como fuente central de datos para eventos e hitos. Los cambios se reflejan mediante sincronización en tiempo real para los usuarios autorizados.</p>
+        <div class="flex flex-col sm:flex-row items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex-1 w-full text-center bg-white border border-slate-200 rounded-lg p-3">
+            <i class="fa-solid fa-users text-indigo-600 text-lg"></i>
+            <div class="text-xs font-bold mt-1">Usuarios autorizados</div>
+          </div>
+          <i class="fa-solid fa-arrow-right text-slate-400 rotate-90 sm:rotate-0"></i>
+          <div class="flex-1 w-full text-center bg-white border border-indigo-200 rounded-lg p-3">
+            <i class="fa-solid fa-cloud text-indigo-600 text-lg"></i>
+            <div class="text-xs font-bold mt-1">Firestore</div>
+            <div class="text-[10px] text-slate-400">Fuente central de datos</div>
+          </div>
+          <i class="fa-solid fa-arrow-right text-slate-400 rotate-90 sm:rotate-0"></i>
+          <div class="flex-1 w-full text-center bg-white border border-slate-200 rounded-lg p-3">
+            <i class="fa-solid fa-arrows-rotate text-emerald-600 text-lg"></i>
+            <div class="text-xs font-bold mt-1">Actualización</div>
+            <div class="text-[10px] text-slate-400">En tiempo real</div>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-file-arrow-down"></i></div>
+            <div><h3 class="font-bold text-sm">Exportar JSON</h3><p class="text-[10px] text-slate-500">Copia de seguridad de la planificación</p></div>
+          </div>
+          <ol class="text-xs text-slate-600 space-y-2 list-decimal pl-5">
+            <li>Espera a que la sesión esté autorizada y los datos hayan terminado de cargarse.</li>
+            <li>Selecciona Exportar desde la barra superior o el menú de opciones.</li>
+            <li>El navegador descargará un archivo JSON.</li>
+          </ol>
+          <div class="bg-slate-50 rounded-lg p-3 text-xs text-slate-600">
+            La exportación incluye los registros de eventos, los hitos y la fecha de exportación. El nombre del archivo incorpora el año y la fecha de generación.
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 leading-relaxed">
+          <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i> Importante</strong><br>
+          La exportación es una copia de seguridad. No equivale a una función de importación o restauración. No edites el JSON para intentar cargarlo de nuevo en la aplicación.
+        </div>
+      </section>
+
+      <!-- PROBLEMAS -->
+      <section id="problemas" class="section-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-circle-question"></i></div>
+          <div><h2 class="font-extrabold text-lg">Ayuda y resolución de problemas</h2><p class="text-xs text-slate-500">Primeras comprobaciones</p></div>
+        </div>
+
+        <div class="space-y-3">
+          <details class="group border border-slate-200 rounded-xl p-4">
+            <summary class="cursor-pointer text-sm font-bold flex justify-between gap-3">No puedo iniciar sesión <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i></summary>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">Comprueba que el correo y la contraseña son correctos. Verifica que has completado la verificación del correo. Si has olvidado la contraseña, utiliza la opción de recuperación.</p>
+          </details>
+          <details class="group border border-slate-200 rounded-xl p-4">
+            <summary class="cursor-pointer text-sm font-bold flex justify-between gap-3">No aparecen los datos <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i></summary>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">Comprueba que has accedido con la cuenta autorizada y espera a que termine la carga inicial. Revisa el indicador de sincronización. Si persiste, comunica la incidencia al responsable de la aplicación.</p>
+          </details>
+          <details class="group border border-slate-200 rounded-xl p-4">
+            <summary class="cursor-pointer text-sm font-bold flex justify-between gap-3">No puedo crear o editar registros <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i></summary>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">Comprueba tu perfil. El rol Viewer tiene permiso de consulta, pero no de edición. Owner y Editor disponen de permisos de edición.</p>
+          </details>
+          <details class="group border border-slate-200 rounded-xl p-4">
+            <summary class="cursor-pointer text-sm font-bold flex justify-between gap-3">No puedo exportar <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i></summary>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">La exportación requiere una sesión válida, un rol reconocido y que la carga de eventos e hitos haya finalizado. Espera a que la aplicación esté preparada e inténtalo de nuevo.</p>
+          </details>
+          <details class="group border border-slate-200 rounded-xl p-4">
+            <summary class="cursor-pointer text-sm font-bold flex justify-between gap-3">El indicador muestra un error de conexión o autorización <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i></summary>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">Comprueba la conexión de red y vuelve a iniciar sesión si es necesario. Si el problema continúa, evita repetir operaciones y comunica el mensaje de error al responsable técnico.</p>
+          </details>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+          <div class="font-bold text-sm text-indigo-900"><i class="fa-solid fa-life-ring mr-1"></i> ¿Sigue el problema?</div>
+          <p class="text-xs text-indigo-800 mt-1 leading-relaxed">Facilita al responsable de CRONOGEL una descripción del problema, la operación que estabas realizando y el mensaje de error que aparece. No compartas contraseñas ni credenciales.</p>
+        </div>
+      </section>
+
+      <footer class="bg-slate-950 rounded-2xl p-6 sm:p-8 text-center">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-calendar-days text-xl"></i></div>
+        <h2 class="text-white font-extrabold text-xl">CRONOGEL</h2>
+        <p class="text-slate-400 text-xs mt-2">Planificación anual colaborativa</p>
+        <a href="index.html" class="inline-flex items-center gap-2 mt-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-5 py-3 text-xs font-bold transition">
+          <i class="fa-solid fa-arrow-left"></i> Volver a la aplicación
+        </a>
+        <p class="text-slate-500 text-[10px] mt-6">Manual de usuario · Documentación del proyecto</p>
+      </footer>
+
     </main>
+  </div>
+</div>
 
+<script>
+  const links = [...document.querySelectorAll('.doc-link')];
+  const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      links.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+      });
+    });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+
+  sections.forEach(section => observer.observe(section));
+</script>
 </body>
 </html>

@@ -1,92 +1,120 @@
-# CRONOGEL - GUÍA DE USUARIO
-📖 Guía de Usuario Detallada: Cronograma Anual Colaborativo
-¡Bienvenido al cronograma! Esta guía explica de forma muy sencilla y paso a paso para qué sirve cada botón, cada pantalla y cómo puedes sacarle el máximo partido a la aplicación, tanto si estás en el ordenador del trabajo como en tu tablet o móvil.
+# CRONOGEL
 
-☁️ 1. El Botón de Estado de Sincronización (Arriba a la derecha)
-En la parte superior derecha verás una etiqueta ovalada que te dice cómo estás guardando los datos:
+### Planificación anual colaborativa
 
-🟢 "Firebase Conectado": Significa que tienes acceso a internet y estás conectado a la nube del equipo. Todo lo que escribas, modifiques o borres se actualiza al instante para ti y para tus compañeros.
+CRONOGEL es una aplicación web para organizar, visualizar y coordinar la planificación anual de un equipo desde un único espacio compartido.
 
-🟠 "Modo Local": Significa que estás trabajando sin conexión (por ejemplo, en un ordenador de una red restringida). Los cambios se guardan solo en la memoria de ese navegador web en concreto.
+Permite registrar eventos, fechas clave y puntos de seguimiento, consultar la actividad desde diferentes perspectivas y mantener la información sincronizada entre usuarios autorizados.
 
-¿Cómo cambiarlo?: Si haces clic directamente sobre ese botón, la aplicación cambiará de forma manual entre el modo nube y el modo local según te interese.
+---
 
-📥 2. Copias de Seguridad Manuales (Exportar e Importar JSON)
-Si estás en un sitio sin internet y necesitas llevarte los datos a otro dispositivo (o viceversa):
+## Visión general
 
-Botón "Exportar": Descarga un pequeño archivo con extensión .json en tu ordenador o móvil. Este archivo contiene absolutamente todos tus eventos, hitos y notas actuales ordenados por fecha. Es como hacer una "fotografía" de tu agenda.
+CRONOGEL reúne cuatro perspectivas complementarias de planificación:
 
-Botón "Importar": Si seleccionas un archivo .json que hayas exportado antes, la aplicación leerá su contenido y actualizará toda tu pantalla al instante con esos datos. Es perfecto para pasar la planificación del PC del trabajo al iPad o móvil personal de forma rápida y segura.
+| Vista | Función |
+|---|---|
+| Calendario | Visión anual de los doce meses y sus actividades. |
+| Línea de Tiempo | Representación temporal de eventos e hitos. |
+| Repositorio | Consulta y gestión de todos los registros. |
+| Hitos y Notas | Seguimiento cronológico de fechas clave y mini-hitos. |
 
-🗂️ 3. Las 4 Vistas Principales (Pestañas)
-Puedes moverte por la aplicación usando las pestañas superiores (o inferiores si estás en el móvil). Cada pestaña te muestra la información de una forma distinta:
+## Funcionalidades
 
-📅 Pestaña 1: Calendario Anual (Los 12 Meses)
-¿Qué veo aquí?: Los 12 meses del año en formato de cuadrícula clásica (de lunes a domingo).
+- Planificación anual mediante eventos con fechas de inicio y fin.
+- Identificación visual de eventos mediante colores y abreviaturas.
+- Registro de hitos independientes.
+- Mini-hitos asociados a eventos.
+- Consulta de actividad por trimestres.
+- Búsqueda de registros en el repositorio.
+- Sincronización de datos mediante Firebase Firestore.
+- Exportación de eventos e hitos en formato JSON.
+- Acceso mediante autenticación y verificación de correo.
+- Control de permisos según el perfil del usuario.
+- Interfaz adaptable a escritorio, tablet y móvil.
 
-Franjas de colores superiores: Si hay uno o varios eventos en un día, verás unas líneas de colores en la parte de arriba de esa casilla. Cada color representa un evento distinto.
+## Modelo de colaboración
 
-Abreviaturas: En cada día con actividad verás un código de 3 letras (por ejemplo, ALF o FIN) para que sepas de qué proyecto se trata de un solo vistazo.
+CRONOGEL utiliza tres perfiles de acceso:
 
-Días especiales: Los fines de semana y los festivos nacionales aparecen automáticamente resaltados con colores suaves para que no te los saltes.
+| Perfil | Consultar | Editar | Gestionar miembros |
+|---|:---:|:---:|:---:|
+| Owner | Sí | Sí | Sí |
+| Editor | Sí | Sí | No |
+| Viewer | Sí | No | No |
 
-¿Cómo interactuar?: Si haces clic en cualquier número de día, se abrirá una ventana emergente ("Detalle del Día") que te dirá exactamente qué ocurre en esa fecha y te dará dos botones rápidos para Añadir un evento o Añadir un hito justo en ese día.
+Los permisos se aplican tanto en la interfaz como en las operaciones de datos.
 
-📈 Pestaña 2: Línea de Tiempo (Timeline Vertical)
-¿Qué veo aquí?: Una barra horizontal infinita que representa los 365 días del año de enero a diciembre. Te puedes desplazar hacia los lados para ver todo el año.
+## Arquitectura
 
-Bloques verticales de 180px: Los eventos e hitos se levantan como pequeñas fichas rectangulares verticales con texto en vertical para que quepan títulos largos sin amontonarse.
+- **Interfaz:** aplicación web HTML, CSS y JavaScript.
+- **Estilos:** Tailwind CSS.
+- **Iconografía:** Font Awesome.
+- **Tipografía:** Inter.
+- **Autenticación:** Firebase Authentication.
+- **Persistencia:** Cloud Firestore.
+- **Seguridad:** reglas de acceso de Firestore.
+- **Pruebas de seguridad:** Firebase Emulator y `@firebase/rules-unit-testing`.
 
-Bifurcaciones (Ramas): Cuando dos o más eventos o hitos coinciden en la misma fecha, la línea traza unas ramificaciones automáticas hacia los lados para que los bloques no se monten unos encima de otros y se lean perfectamente.
+Firestore constituye la fuente central de datos para eventos e hitos.
 
-Leyenda emergente (Tooltip): Si pasas el ratón por encima (en PC) o tocas con el dedo un bloque (en móviles/iPad), se abrirá una tarjeta flotante oscura con toda la información detallada (nombre completo, fechas de inicio y fin, categoría y descripción o notas).
+## Documentación
 
-Filtro de Trimestres (Q1 a Q4): Abajo del todo tienes los botones para elegir trimestre (Q1: Ene-Mar, Q2: Abr-Jun, etc.). Al pulsar uno, la parte inferior te mostrará una lista limpia y detallada de todo lo que ocurre en ese periodo exacto.
+La documentación de usuario se encuentra en:
 
-🗄️ Pestaña 3: Repositorio General
-¿Qué veo aquí?: Una tabla o listado estilo "inventario" con absolutamente todos los eventos e hitos creados en la aplicación.
+**[Abrir la guía de usuario de CRONOGEL](guia.html)**
 
-Buscador en tiempo real: Arriba hay una barra de búsqueda. Escribe cualquier letra, palabra o abreviatura y la lista se filtrará al vuelo para mostrarte solo lo que buscas.
+La guía explica el acceso, la navegación, las cuatro vistas, la creación de registros, los permisos, la exportación y la resolución de problemas.
 
-Botones de control: Al lado de cada registro tienes botones directos para Editar (si quieres cambiar fechas o nombres) o Borrar (si ya no sirve).
+## Desarrollo
 
-🚩 Pestaña 4: Hitos y Notas
-¿Qué veo aquí?: Una línea del tiempo cronológica centrada únicamente en los puntos de control críticos.
+El repositorio incluye configuración y pruebas de reglas de seguridad de Firestore.
 
-Hitos Principales (🚩): Eventos puntuales de un solo día (como entregas o reuniones clave).
+Para ejecutar las pruebas:
 
-Mini-Hitos (📌): Pequeños pasos o subtareas que hayas añadido dentro de tus eventos grandes. Te permite ver qué subtareas hay pendientes sin necesidad de entrar a editar el evento principal.
+```bash
+npm install
+npm run test:rules
+```
 
-➕ 4. ¿Cómo Crear y Editar Contenido?
-🔷 Crear un Evento (+ Evento)
-Haz clic en el botón + Evento arriba a la derecha.
+Las pruebas utilizan Firestore Emulator. Su resultado no implica por sí mismo que las reglas estén publicadas en el proyecto Firebase de producción.
 
-Título del Evento: Escribe el nombre completo (ej. "Auditoría de Sistemas").
+## Estado del proyecto
 
-Abreviatura (3 Caracteres): Pon un código corto en mayúsculas (ej. "AUD"). Si lo dejas en blanco, la app cogerá las 3 primeras letras sola.
+CRONOGEL se encuentra en evolución activa.
 
-Fechas: Selecciona la fecha de inicio y la fecha de fin.
+Las funcionalidades, la documentación y los mecanismos
+de seguridad se desarrollan de forma progresiva.
 
-Color: Pincha sobre una de las burbujas de colores para identificarlo visualmente.
+Consulta `PROJECT_STATUS.md` para conocer el estado
+técnico, las incidencias conocidas y las próximas tareas.
 
-Categoría y Descripción: Campos opcionales para clasificarlo o añadir notas internas.
+## Estructura principal
 
-Mini Hitos: Si lo deseas, pulsa "Añadir Sub-hito" para meter fechas intermedias importantes dentro de ese mismo evento.
+```text
+cronogel/
+├── index.html
+├── guia.html
+├── README.md
+├── PROJECT_STATUS.md
+├── firebase.json
+├── firestore.rules
+├── firestore/
+│   └── tests/
+│       └── firestore.rules.test.mjs
+├── package.json
+└── package-lock.json
+```
 
-Dale a Guardar Evento ¡y listo!
+## Principios del proyecto
 
-🚩 Crear un Hito Puntual (+ Hito)
-Haz clic en el botón + Hito arriba a la derecha.
+- Una única fuente de verdad para los datos compartidos.
+- Acceso controlado mediante autenticación y permisos.
+- Experiencia coherente entre dispositivos.
+- Seguridad aplicada en la capa de datos.
+- Documentación versionada junto al código.
+- Evolución progresiva sin duplicar funcionalidades.
 
-Rellena el Título, la Abreviatura (3 letras), la Fecha específica en la que ocurre y un Comentario explicativo.
+---
 
-Dale a Guardar Hito.
-
-🤖 5. Integración con Telegram
-Si tu equipo utiliza un grupo de Telegram para avisos:
-
-Haz clic en el botón azul con el icono de Telegram (Telegram) en la barra superior.
-
-Introduce el Token de tu Bot de Telegram y el Chat ID de vuestro grupo.
-
-Guarda la configuración. Con esto podrás enviar resúmenes automáticos del mes o de la planificación directamente al chat del grupo para que todos estén al día.
+**CRONOGEL · Planificación anual colaborativa**

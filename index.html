@@ -2,7 +2,7 @@
 <html lang="es" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Cronograma Anual Colaborativo</title>
     <!-- Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -23,11 +23,18 @@
         }
     </script>
     <style>
+        /* Ajuste al viewport dinámico de móviles (barras del navegador). */
+        html, body { min-height: 100%; }
+        body { min-height: 100dvh; height: 100dvh; }
+        .custom-scrollbar { overscroll-behavior: contain; }
+        @supports not (height: 100dvh) {
+            body { min-height: 100vh; height: 100vh; }
+        }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
+
         input[type="date"]::-webkit-calendar-picker-indicator {
             cursor: pointer;
             filter: invert(0.4);
@@ -64,77 +71,310 @@
 </head>
 <body class="bg-slate-50 text-slate-800 h-full flex flex-col font-sans overflow-hidden">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between shrink-0 shadow-sm">
-        <div class="flex items-center space-x-2 sm:space-x-3">
-            <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0">
-                <i class="fa-solid fa-calendar-days text-base sm:text-lg"></i>
+    <!-- AUTH GATE: ACCESO A CRONOGEL -->
+    <div id="authGate" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 text-center">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mb-5">
+                <i class="fa-solid fa-calendar-days text-3xl"></i>
             </div>
-            <div>
-                <h1 class="font-bold text-sm sm:text-lg text-slate-900 leading-tight">Cronograma Anual</h1>
-                <p class="text-[10px] sm:text-xs text-slate-500 hidden xs:block">Planificador y Línea de Tiempo</p>
+
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Cronogel</h2>
+            <p class="text-sm text-slate-500 mb-7">
+                Planificación anual colaborativa. Identifícate para continuar.
+            </p>
+
+
+            <!-- ACCESO CON CORREO Y CONTRASEÑA -->
+            <form id="emailLoginForm" class="space-y-3 text-left">
+                <div>
+                    <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+                    <input
+                        id="loginEmail"
+                        type="email"
+                        autocomplete="username"
+                        required
+                        placeholder="nombre@correo.com"
+                        class="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                    <input
+                        id="loginPassword"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Tu contraseña"
+                        class="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <button
+                    id="emailLoginBtn"
+                    type="submit"
+                    class="w-full bg-indigo-600 text-white rounded-xl px-4 py-3 font-semibold hover:bg-indigo-700 transition">
+                    Iniciar sesión
+                </button>
+
+                <button
+                    id="passwordResetBtn"
+                    type="button"
+                    class="w-full text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                    ¿Has olvidado tu contraseña?
+                </button>
+            </form>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-slate-200"></div>
+                </div>
+                <div class="relative flex justify-center">
+                    <span class="bg-white px-3 text-xs text-slate-400">O CONTINÚA CON</span>
+                </div>
+            </div>
+
+            <button id="googleSignInBtn" type="button"
+                class="w-full flex items-center justify-center gap-3 border border-slate-300 rounded-xl px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-brands fa-google text-lg"></i>
+                Continuar con Google
+            </button>
+
+
+
+<p id="authStatus" class="text-sm text-slate-500 mt-5" aria-live="polite">
+    Comprobando acceso...
+</p>
+
+<div id="emailVerificationActions" class="hidden mt-4 space-y-2">
+    <button
+        id="resendVerificationBtn"
+        type="button"
+        class="w-full border border-indigo-300 text-indigo-700 rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-indigo-50 transition">
+        Reenviar correo de verificación
+    </button>
+
+    <button
+        id="confirmVerificationBtn"
+        type="button"
+        class="w-full bg-emerald-600 text-white rounded-xl px-4 py-2.5 text-sm font-semibold hover:bg-emerald-700 transition">
+        Ya he verificado mi correo
+    </button>
+</div>
+
+
+            <div id="authUserInfo" class="hidden mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-left">
+                <p class="text-sm font-semibold text-amber-900 mb-2">
+                    Cuenta todavía no autorizada
+                </p>
+                <p class="text-xs text-amber-800 mb-2">
+                    Facilita estos datos al propietario para solicitar acceso:
+                </p>
+                <p id="authUserEmail" class="text-xs text-slate-700 break-all"></p>
+                <p id="authUserUid" class="text-xs text-slate-700 break-all mt-1"></p>
+            </div>
+        </div>
+    </div>
+    <!-- FIN AUTH GATE -->
+
+
+
+<!-- RESPONSIVE TOP NAVIGATION -->
+<header class="bg-white border-b border-slate-200 shadow-sm shrink-0 z-30">
+
+    <!-- Main header row -->
+    <div class="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+
+        <!-- Brand -->
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="bg-indigo-600 text-white rounded-xl shadow-md flex items-center justify-center w-9 h-9 shrink-0">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-bold text-sm sm:text-lg text-slate-900 leading-tight truncate">
+                    Cronograma Anual
+                </h1>
+                <p class="hidden sm:block text-xs text-slate-500">
+                    Planificador y Línea de Tiempo
+                </p>
             </div>
         </div>
 
-        <div class="flex items-center space-x-1.5 sm:space-x-3">
-            <div class="flex items-center bg-slate-100 rounded-lg p-0.5 sm:p-1 border border-slate-200">
-                <button onclick="changeYear(-1)" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-600 hover:bg-white rounded shadow-sm transition"><i class="fa-solid fa-chevron-left"></i></button>
-                <span id="currentYearLabel" class="px-2 sm:px-3 font-semibold text-xs sm:text-sm text-slate-800">2026</span>
-                <button onclick="changeYear(1)" class="px-2 py-1 text-xs sm:text-sm font-medium text-slate-600 hover:bg-white rounded shadow-sm transition"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
+        <!-- Year selector -->
+        <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 shrink-0">
+            <button onclick="changeYear(-1)"
+                class="px-2.5 py-2 text-sm text-slate-600 hover:bg-white rounded transition"
+                aria-label="Año anterior">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <span id="currentYearLabel"
+                class="px-2 sm:px-3 font-semibold text-xs sm:text-sm text-slate-800">
+                2026
+            </span>
+            <button onclick="changeYear(1)"
+                class="px-2.5 py-2 text-sm text-slate-600 hover:bg-white rounded transition"
+                aria-label="Año siguiente">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
 
-            <div class="hidden md:flex bg-slate-100 rounded-lg p-1 border border-slate-200 text-sm font-medium">
-                <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm transition">Calendario</button>
-                <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Línea de Tiempo</button>
-                <button onclick="switchTab('repository')" id="tabBtn-repository" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Repositorio</button>
-                <button onclick="switchTab('milestones')" id="tabBtn-milestones" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Hitos y Notas</button>
-            </div>
+        <!-- Desktop navigation -->
+        <nav class="hidden lg:flex bg-slate-100 rounded-lg p-1 border border-slate-200 text-sm font-medium shrink-0">
+            <button onclick="switchTab('calendar')" id="tabBtn-calendar"
+                class="px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm">
+                Calendario
+            </button>
+            <button onclick="switchTab('timeline')" id="tabBtn-timeline"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Línea de Tiempo
+            </button>
+            <button onclick="switchTab('repository')" id="tabBtn-repository"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Repositorio
+            </button>
+            <button onclick="switchTab('milestones')" id="tabBtn-milestones"
+                class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900">
+                Hitos y Notas
+            </button>
+        </nav>
 
-            <div class="flex items-center space-x-1.5 sm:space-x-2">
-                <button id="syncStatusBtn" onclick="toggleStorageMode()" title="Estado de Sincronización" class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
-                    <i class="fa-solid fa-rotate mr-1 animate-spin"></i> Conectando...
+        <!-- Secondary actions menu: mobile and tablet -->
+        <details class="relative lg:hidden shrink-0">
+            <summary
+                class="list-none cursor-pointer bg-slate-100 border border-slate-200 rounded-lg w-10 h-10 flex items-center justify-center text-slate-700"
+                aria-label="Más opciones">
+                <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+            </summary>
+
+            <div class="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 flex flex-col gap-1">
+
+                <div id="syncStatusBtn"
+                    title="Estado de sincronización"
+                    aria-live="polite"
+                    class="hidden px-3 py-2 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
+                    <i class="fa-solid fa-rotate mr-1"></i>
+                    Conectando...
+                </div>
+
+                <button onclick="exportJSONData()"
+                    class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-solid fa-download w-5 text-slate-500"></i>
+                    Exportar JSON
                 </button>
-                <button onclick="exportJSONData()" class="bg-slate-600 hover:bg-slate-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Exportar JSON">
-                    <i class="fa-solid fa-download text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs">Exportar</span>
-                </button>
-                <button onclick="triggerImportJSON()" class="bg-slate-600 hover:bg-slate-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Importar JSON">
-                    <i class="fa-solid fa-upload text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs">Importar</span>
-                </button>
-                <input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="importJSONData(event)">
-                
-                <!-- NUEVO BOTÓN DE AYUDA / GUÍA -->
-                <a href="guia.html" target="_blank" class="bg-slate-600 hover:bg-slate-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Ver Guía de Usuario">
-                    <i class="fa-solid fa-circle-question text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs">Ayuda</span>
+
+                <a href="guia.html" target="_blank"
+                    class="px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-solid fa-circle-question w-5 text-slate-500"></i>
+                    Ayuda
                 </a>
 
-                <button onclick="openConfigModal()" class="bg-sky-600 hover:bg-sky-700 text-white p-2 sm:px-3 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1" title="Integración Telegram">
-                    <i class="fa-brands fa-telegram text-base sm:text-lg"></i>
-                    <span class="hidden lg:inline text-xs">Telegram</span>
+                <button onclick="openConfigModal()"
+                    class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-100 text-sm flex items-center gap-3">
+                    <i class="fa-brands fa-telegram w-5 text-slate-500"></i>
+                    Telegram
                 </button>
-                <button onclick="openEventModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 sm:px-3.5 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1.5" title="Nuevo Evento">
-                    <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
-                    <span class="hidden sm:inline text-xs">Evento</span>
+
+                <button id="ownerPasswordSetupBtn" type="button"
+                    class="hidden w-full text-left px-3 py-3 rounded-lg hover:bg-amber-50 text-sm items-center gap-3">
+                    <i class="fa-solid fa-key w-5"></i>
+                    Configurar acceso
                 </button>
-                <button onclick="openMilestoneModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white p-2 sm:px-3.5 sm:py-2 rounded-lg text-sm font-medium shadow-sm transition flex items-center space-x-1.5" title="Nuevo Hito">
-                    <i class="fa-solid fa-flag text-xs sm:text-sm"></i>
-                    <span class="hidden sm:inline text-xs">Hito</span>
+
+                <button id="headerSignOutBtn" type="button"
+                    class="hidden w-full text-left px-3 py-3 rounded-lg hover:bg-rose-50 text-rose-700 text-sm items-center gap-3">
+                    <i class="fa-solid fa-right-from-bracket w-5"></i>
+                    Cerrar sesión
                 </button>
             </div>
-        </div>
-    </header>
+        </details>
 
-    <!-- Mobile Tabs -->
-    <div class="md:hidden flex bg-white border-b border-slate-200 px-2 py-2 text-xs font-medium justify-around shrink-0 overflow-x-auto custom-scrollbar space-x-2">
-        <button onclick="switchTab('calendar')" id="mobTabBtn-calendar" class="text-indigo-600 font-bold pb-1 border-b-2 border-indigo-600 shrink-0 px-3 whitespace-nowrap">Calendario</button>
-        <button onclick="switchTab('timeline')" id="mobTabBtn-timeline" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Línea de Tiempo</button>
-        <button onclick="switchTab('repository')" id="mobTabBtn-repository" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Repositorio</button>
-        <button onclick="switchTab('milestones')" id="mobTabBtn-milestones" class="text-slate-500 pb-1 shrink-0 px-3 whitespace-nowrap">Hitos y Notas</button>
+        <!-- Desktop secondary actions -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0">
+
+            <span id="syncStatusBtnDesktop"
+                title="Estado de sincronización"
+                aria-live="polite"
+                class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium">
+                <i class="fa-solid fa-rotate mr-1 animate-spin"></i>
+                Conectando...
+            </span>
+
+            <button onclick="exportJSONData()"
+                class="bg-slate-600 hover:bg-slate-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Exportar JSON">
+                <i class="fa-solid fa-download"></i>
+                <span class="hidden xl:inline text-xs">Exportar</span>
+            </button>
+
+            <a href="guia.html" target="_blank"
+                class="bg-slate-600 hover:bg-slate-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Ayuda">
+                <i class="fa-solid fa-circle-question"></i>
+                <span class="hidden xl:inline text-xs">Ayuda</span>
+            </a>
+
+            <button onclick="openConfigModal()"
+                class="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg text-sm shadow-sm"
+                title="Telegram">
+                <i class="fa-brands fa-telegram"></i>
+                <span class="hidden xl:inline text-xs">Telegram</span>
+            </button>
+
+            <button id="ownerPasswordSetupBtnDesktop" type="button"
+                class="hidden bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-lg text-sm shadow-sm items-center gap-1">
+                <i class="fa-solid fa-key"></i>
+                <span class="hidden xl:inline">Configurar acceso</span>
+            </button>
+
+            <button id="headerSignOutBtnDesktop" type="button"
+                class="hidden bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-lg text-sm shadow-sm items-center gap-1">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="hidden xl:inline">Salir</span>
+            </button>
+        </div>
     </div>
 
-    <!-- Main Content Area -->
+    <!-- Main creation actions -->
+    <div class="flex items-center gap-2 px-3 pb-2.5">
+        <button data-permission="canEdit"
+            onclick="openEventModal()"
+            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            Evento
+        </button>
+
+        <button data-permission="canEdit"
+            onclick="openMilestoneModal()"
+            class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-3 py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-flag"></i>
+            Hito
+        </button>
+    </div>
+</header>
+
+<!-- Mobile and tablet tabs -->
+<nav class="lg:hidden flex bg-white border-b border-slate-200 px-2 py-2 shrink-0 overflow-x-auto custom-scrollbar gap-1"
+    aria-label="Navegación principal">
+
+    <button onclick="switchTab('calendar')" id="mobTabBtn-calendar"
+        class="flex-1 min-w-fit text-indigo-600 font-bold pb-1 border-b-2 border-indigo-600 px-3 py-2 text-xs whitespace-nowrap">
+        Calendario
+    </button>
+
+    <button onclick="switchTab('timeline')" id="mobTabBtn-timeline"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Línea de Tiempo
+    </button>
+
+    <button onclick="switchTab('repository')" id="mobTabBtn-repository"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Repositorio
+    </button>
+
+    <button onclick="switchTab('milestones')" id="mobTabBtn-milestones"
+        class="flex-1 min-w-fit text-slate-500 pb-1 px-3 py-2 text-xs whitespace-nowrap">
+        Hitos y Notas
+    </button>
+</nav>
+
     <main class="flex-1 overflow-hidden flex flex-col">
         <!-- TAB 1: CALENDAR VIEW -->
         <div id="tab-calendar" class="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar">
@@ -155,7 +395,7 @@
         <!-- TAB 2: TIMELINE VIEW -->
         <div id="tab-timeline" class="flex-1 overflow-y-auto p-3 sm:p-6 custom-scrollbar hidden">
             <div class="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-                
+
                 <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
@@ -220,9 +460,14 @@
                         <h2 class="text-base sm:text-lg font-bold text-slate-900">Hitos y Notas Registrados</h2>
                         <p class="text-xs text-slate-500">Muestra hitos independientes (🚩) y mini-hitos creados dentro de eventos (📌).</p>
                     </div>
-                    <button onclick="openMilestoneModal()" class="bg-emerald-50 text-emerald-600 hover:bg-emerald-100 px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center">
-                        <i class="fa-solid fa-flag mr-1"></i> Añadir Hito Principal
-                    </button>
+                    <button
+    data-permission="canEdit"
+    onclick="openMilestoneModal()"
+    class="bg-emerald-50 text-emerald-600 hover:bg-emerald-100 px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center"
+>
+    <i class="fa-solid fa-flag mr-1"></i>
+    Añadir Hito Principal
+</button>
                 </div>
                 <div id="milestonesListContainer" class="space-y-3"></div>
             </div>
@@ -263,7 +508,69 @@
         </div>
     </div>
 
-    <!-- MODAL: EVENT FORM -->
+    
+<!-- MODAL: OWNER PASSWORD SETUP -->
+<div id="ownerPasswordSetupModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100">
+        <div class="px-5 sm:px-6 py-4 bg-amber-500 text-white flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+                <h3 class="font-bold text-base">Seguridad de la cuenta</h3>
+            </div>
+            <button id="ownerPasswordSetupCloseBtn" type="button" class="text-amber-100 hover:text-white p-1" title="Cerrar">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form id="ownerPasswordSetupForm" class="p-5 sm:p-6 space-y-4">
+            <p class="text-sm text-slate-600">
+                Vincula una contraseña a tu cuenta actual de Google para disponer de un método alternativo de acceso.
+            </p>
+
+            <div>
+                <label for="ownerNewPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Nueva contraseña
+                </label>
+                <input
+                    type="password"
+                    id="ownerNewPassword"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                    placeholder="Mínimo 6 caracteres"
+                    class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+
+            <div>
+                <label for="ownerConfirmPassword" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Confirmar contraseña
+                </label>
+                <input
+                    type="password"
+                    id="ownerConfirmPassword"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                    placeholder="Repite la contraseña"
+                    class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+
+            <div id="ownerPasswordSetupStatus" class="hidden text-sm rounded-lg p-3" role="status" aria-live="polite"></div>
+
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-100">
+                <button id="ownerPasswordSetupCancelBtn" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                    Cancelar
+                </button>
+                <button id="ownerPasswordSetupSubmitBtn" type="submit" class="px-4 py-2 text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-lg shadow-sm transition">
+                    Vincular contraseña
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: EVENT FORM -->
+
     <div id="eventModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-3 sm:p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden border border-slate-100 transform transition-all">
             <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -313,7 +620,7 @@
                 <div class="border-t border-slate-200 pt-3 space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">Mini Hitos del Evento</label>
-                        <button type="button" onclick="addSubMilestoneInput()" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold px-2.5 py-1 rounded-lg transition">
+                        <button id="eventAddSubMilestoneBtn" type="button" onclick="addSubMilestoneInput()" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold px-2.5 py-1 rounded-lg transition">
                             <i class="fa-solid fa-plus mr-1"></i> Añadir Sub-hito
                         </button>
                     </div>
@@ -322,7 +629,7 @@
 
                 <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
                     <button type="button" onclick="closeEventModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
-                    <button type="submit" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Guardar Evento</button>
+                    <button id="eventSaveBtn" type="submit" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Guardar Evento</button>
                 </div>
             </form>
         </div>
@@ -374,9 +681,16 @@
                 <button onclick="closeDayModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-4 sm:p-6 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar" id="dayModalContent"></div>
-            <div class="px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
-                <button onclick="quickAddEventOnDate()" class="text-indigo-600 hover:text-indigo-800 font-semibold"><i class="fa-solid fa-plus mr-1"></i> Añadir evento</button>
-                <button onclick="quickAddMilestoneOnDate()" class="text-emerald-600 hover:text-emerald-800 font-semibold"><i class="fa-solid fa-flag mr-1"></i> Añadir hito</button>
+                        <div
+                data-permission="canEdit"
+                class="hidden px-5 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs">
+                <button onclick="quickAddEventOnDate()" class="text-indigo-600 hover:text-indigo-800 font-semibold">
+                    <i class="fa-solid fa-plus mr-1"></i> Añadir evento
+                </button>
+
+                <button onclick="quickAddMilestoneOnDate()" class="text-emerald-600 hover:text-emerald-800 font-semibold">
+                    <i class="fa-solid fa-flag mr-1"></i> Añadir hito
+                </button>
             </div>
         </div>
     </div>
@@ -385,13 +699,38 @@
 
     <!-- FIREBASE AND APP LOGIC -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { 
-            getFirestore, collection, onSnapshot, setDoc, doc, deleteDoc 
-        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithRedirect,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail,
+    sendEmailVerification,
+    EmailAuthProvider,
+    linkWithCredential,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+
+import {
+    getFirestore,
+    collection,
+    onSnapshot,
+    setDoc,
+    doc,
+    deleteDoc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
 
         const firebaseConfig = {
-            apiKey: "AIzaSyCSDRlF43dv-WC5msPtpG2brnMCzNkmfYk",
+            apiKey: "AIzaSyAiuyl6JnzYQ8iWWQQxcHjjx-Q51nVucKI",
             authDomain: "cronograma-gel.firebaseapp.com",
             projectId: "cronograma-gel",
             storageBucket: "cronograma-gel.firebasestorage.app",
@@ -430,73 +769,850 @@
         const dayNamesMin = ["L", "M", "X", "J", "V", "S", "D"];
 
         let db = null;
-        let forceLocalMode = localStorage.getItem('force_local_mode') === 'true';
+        let auth = null;
+        let currentUser = null;
+        let currentRole = null;
+
+        // Evita que consultas de membresía antiguas alteren la sesión actual.
+        let membershipCheckId = 0;
+
+        // Estado de carga inicial de los datos de Firestore.
+        let firestoreEventsReady = false;
+        let firestoreMilestonesReady = false;
+        // ==========================================
+// CONTROL DE LISTENERS FIRESTORE
+// ==========================================
+
+let unsubscribeMemberListener = null;
+let unsubscribeEventsListener = null;
+let unsubscribeMilestonesListener = null;
+
+function stopDataListeners() {
+    if (unsubscribeEventsListener) {
+        unsubscribeEventsListener();
+        unsubscribeEventsListener = null;
+    }
+
+    if (unsubscribeMilestonesListener) {
+        unsubscribeMilestonesListener();
+        unsubscribeMilestonesListener = null;
+    }
+
+    firestoreEventsReady = false;
+    firestoreMilestonesReady = false;
+}
+
+function stopFirestoreListeners() {
+    if (unsubscribeMemberListener) {
+        unsubscribeMemberListener();
+        unsubscribeMemberListener = null;
+    }
+
+    stopDataListeners();
+}
+
+        // ==========================================
+// SISTEMA CENTRAL DE PERMISOS
+// ==========================================
+
+function hasPermission(permission) {
+    const permissions = {
+        owner: ['canRead', 'canEdit', 'canManageMembers'],
+        editor: ['canRead', 'canEdit'],
+        viewer: ['canRead']
+    };
+
+    return permissions[currentRole]?.includes(permission) === true;
+}
+
+function requirePermission(permission) {
+    if (!hasPermission(permission)) {
+        showToast(
+            'No tienes permisos para realizar esta operación.',
+            'error'
+        );
+        return false;
+    }
+
+    return true;
+}
+
+function updateRoleUI() {
+    const canEdit = hasPermission('canEdit');
+
+    document.querySelectorAll('[data-permission="canEdit"]')
+        .forEach(element => {
+            element.classList.toggle('hidden', !canEdit);
+        });
+
+    document.querySelectorAll('[data-permission="canManageMembers"]')
+        .forEach(element => {
+            element.classList.toggle(
+                'hidden',
+                !hasPermission('canManageMembers')
+            );
+        });
+}
 
         function getCurrentQuarterIndex() {
             const m = new Date().getMonth();
             return Math.floor(m / 3);
         }
 
-        function initFirebase() {
-            loadLocalData();
-            if (forceLocalMode) { setLocalModeUI(); return; }
+function showAuthStatus(message) {
+    const status = document.getElementById('authStatus');
+    if (status) status.textContent = message;
+}
+
+function showUnauthorizedUser(user) {
+    const info = document.getElementById('authUserInfo');
+    const email = document.getElementById('authUserEmail');
+    const uid = document.getElementById('authUserUid');
+
+    info.classList.remove('hidden');
+    email.textContent = 'Correo: ' + (user.email || 'No disponible');
+    uid.textContent = 'UID: ' + user.uid;
+
+    let logoutButton = document.getElementById('authSignOutBtn');
+
+    if (!logoutButton) {
+        logoutButton = document.createElement('button');
+        logoutButton.id = 'authSignOutBtn';
+        logoutButton.type = 'button';
+        logoutButton.textContent = 'Cerrar sesión';
+        logoutButton.className =
+            'mt-4 w-full rounded-lg bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-300';
+
+        logoutButton.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                showAuthStatus('No se pudo cerrar la sesión.');
+            }
+        });
+
+        info.appendChild(logoutButton);
+    }
+}
+
+
+
+async function checkUserMembership(user) {
+    const checkId = ++membershipCheckId;
+    currentUser = user;
+
+    // BLOQUEAR CUENTAS CON CORREO NO VERIFICADO
+    if (user.emailVerified !== true) {
+        if (checkId !== membershipCheckId) return;
+
+        currentRole = null;
+        updateRoleUI();
+
+        document.getElementById('emailVerificationActions').classList.remove('hidden');
+        document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('authUserInfo').classList.add('hidden');
+
+        showAuthStatus(
+            'Tu correo electrónico todavía no está verificado. Verifícalo para acceder a Cronogel.'
+        );
+        return;
+    }
+
+    document.getElementById('emailVerificationActions').classList.add('hidden');
+    showAuthStatus('Comprobando autorización...');
+
+    const memberRef = doc(db, 'members', user.uid);
+    let memberSnapshot;
+
+    try {
+        memberSnapshot = await getDoc(memberRef);
+    } catch (error) {
+        // Ignorar errores de consultas pertenecientes a sesiones antiguas.
+        if (
+            checkId !== membershipCheckId ||
+            currentUser?.uid !== user.uid ||
+            auth.currentUser?.uid !== user.uid
+        ) {
+            return;
+        }
+
+        // Los errores de la sesión vigente siguen su curso normal.
+        throw error;
+    }
+
+    // Descartar resultados de consultas pertenecientes a sesiones antiguas.
+    if (
+        checkId !== membershipCheckId ||
+        currentUser?.uid !== user.uid ||
+        auth.currentUser?.uid !== user.uid
+    ) {
+        return;
+    }
+
+    if (!memberSnapshot.exists()) {
+        currentRole = null;
+        updateRoleUI();
+
+        showAuthStatus('Tu cuenta todavía no está autorizada.');
+        showUnauthorizedUser(user);
+        return;
+    }
+
+    const memberData = memberSnapshot.data();
+    const validRoles = ['owner', 'editor', 'viewer'];
+
+    if (
+        memberData.active !== true ||
+        !validRoles.includes(memberData.role)
+    ) {
+        currentRole = null;
+        updateRoleUI();
+
+        showAuthStatus('Tu cuenta no tiene permisos de acceso.');
+        showUnauthorizedUser(user);
+        return;
+    }
+
+    currentRole = memberData.role;
+
+    // Mostrar configuración de contraseña solo al propietario
+    // que todavía utiliza exclusivamente Google.
+    const ownerPasswordSetupBtn = document.getElementById('ownerPasswordSetupBtn');
+    const ownerPasswordSetupBtnDesktop = document.getElementById('ownerPasswordSetupBtnDesktop');
+
+    const hasGoogleProvider = user.providerData.some(
+        provider => provider.providerId === 'google.com'
+    );
+
+    const hasPasswordProvider = user.providerData.some(
+        provider => provider.providerId === 'password'
+    );
+
+    if (
+        currentRole === 'owner' &&
+        hasGoogleProvider &&
+        !hasPasswordProvider
+    ) {
+        ownerPasswordSetupBtn.classList.remove('hidden');
+        ownerPasswordSetupBtnDesktop?.classList.remove('hidden');
+    } else {
+        ownerPasswordSetupBtn.classList.add('hidden');
+        ownerPasswordSetupBtnDesktop?.classList.add('hidden');
+    }
+
+    // Aplicar los permisos correspondientes al rol confirmado.
+    updateRoleUI();
+
+    document.getElementById('authUserInfo').classList.add('hidden');
+    document.getElementById('authGate').classList.add('hidden');
+
+    updateSyncUI('cloud', 'Firebase Conectado');
+    setupFirestoreListeners();
+
+    console.info(
+        'Cronogel: sesión autorizada con rol',
+        currentRole
+    );
+}
+
+function initFirebase() {
+    try {
+        const app = initializeApp(firebaseConfig);
+
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({
+            prompt: 'select_account'
+        });
+
+        const loginButton = document.getElementById('googleSignInBtn');
+        const headerSignOutBtn = document.getElementById('headerSignOutBtn');
+        const headerSignOutBtnDesktop = document.getElementById('headerSignOutBtnDesktop');
+
+        const handleHeaderSignOut = async (button) => {
+            if (button) button.disabled = true;
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error('Error cerrando sesión:', error);
+                showAuthStatus('No se pudo cerrar la sesión. Inténtalo de nuevo.');
+            } finally {
+                if (button) button.disabled = false;
+            }
+        };
+
+        headerSignOutBtn?.addEventListener('click', () => handleHeaderSignOut(headerSignOutBtn));
+        headerSignOutBtnDesktop?.addEventListener('click', () => handleHeaderSignOut(headerSignOutBtnDesktop));
+
+        loginButton.addEventListener('click', async () => {
+            loginButton.disabled = true;
+            showAuthStatus('Conectando con Google...');
 
             try {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                updateSyncUI('cloud', 'Firebase Conectado');
-                setupFirestoreListeners();
-            } catch (err) {
-                setLocalModeUI();
+                await signInWithPopup(auth, googleProvider);
+            } catch (error) {
+                if (
+                    error.code === 'auth/popup-blocked' ||
+                    error.code === 'auth/operation-not-supported-in-this-environment'
+                ) {
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirectError) {
+                        console.error(redirectError);
+                        showAuthStatus('No se pudo iniciar sesión. Comprueba el navegador.');
+                    }
+                } else {
+                    console.error(error);
+                    showAuthStatus('Error al iniciar sesión con Google.');
+                }
+            } finally {
+                loginButton.disabled = false;
             }
-        }
+        });
 
-        window.toggleStorageMode = function() {
-            forceLocalMode = !forceLocalMode;
-            localStorage.setItem('force_local_mode', forceLocalMode);
-            showToast(forceLocalMode ? 'Modo Local activado' : 'Conectando a Firebase...', 'info');
-            setTimeout(() => location.reload(), 400);
-        }
+        // ACCESO CON CORREO Y CONTRASEÑA
+        const emailLoginForm = document.getElementById('emailLoginForm');
+        const emailLoginBtn = document.getElementById('emailLoginBtn');
+        const passwordResetBtn = document.getElementById('passwordResetBtn');
 
-        function setLocalModeUI() {
-            db = null;
-            updateSyncUI('local', 'Modo Local');
-        }
+        emailLoginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
 
-        function updateSyncUI(mode, label) {
-            const btn = document.getElementById('syncStatusBtn');
-            if (!btn) return;
-            if (mode === 'cloud') {
-                btn.innerHTML = `<i class="fa-solid fa-circle text-emerald-500 mr-1.5 text-[8px]"></i> ${label}`;
-                btn.className = "hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium cursor-pointer";
-            } else {
-                btn.innerHTML = `<i class="fa-solid fa-hard-drive text-amber-500 mr-1.5 text-xs"></i> ${label}`;
-                btn.className = "hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium cursor-pointer";
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            emailLoginBtn.disabled = true;
+            showAuthStatus('Comprobando credenciales...');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                console.error('Error de acceso con correo:', error);
+
+                const messages = {
+                    'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+                    'auth/user-disabled': 'Esta cuenta está deshabilitada.',
+                    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.',
+                    'auth/network-request-failed': 'Error de conexión. Comprueba tu red.'
+                };
+
+                showAuthStatus(
+                    messages[error.code] ||
+                    'No se pudo iniciar sesión. Comprueba tus datos.'
+                );
+            } finally {
+                emailLoginBtn.disabled = false;
             }
+        });
+
+        // RECUPERACIÓN DE CONTRASEÑA
+        passwordResetBtn.addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+
+            if (!email) {
+                showAuthStatus('Introduce tu correo para recuperar la contraseña.');
+                document.getElementById('loginEmail').focus();
+                return;
+            }
+
+            passwordResetBtn.disabled = true;
+            showAuthStatus('Solicitando recuperación de contraseña...');
+
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showAuthStatus(
+                    'Si la cuenta existe, recibirás instrucciones para recuperar el acceso.'
+                );
+            } catch (error) {
+                console.error('Error recuperando contraseña:', error);
+                showAuthStatus(
+                    'No se pudo procesar la solicitud. Comprueba el correo e inténtalo de nuevo.'
+                );
+            } finally {
+                passwordResetBtn.disabled = false;
+            }
+        });
+
+        // CONFIGURACIÓN DE CONTRASEÑA DEL PROPIETARIO
+        const ownerPasswordSetupBtn = document.getElementById('ownerPasswordSetupBtn');
+        const ownerPasswordSetupModal = document.getElementById('ownerPasswordSetupModal');
+        const ownerPasswordSetupForm = document.getElementById('ownerPasswordSetupForm');
+        const ownerPasswordSetupCloseBtn = document.getElementById('ownerPasswordSetupCloseBtn');
+        const ownerPasswordSetupCancelBtn = document.getElementById('ownerPasswordSetupCancelBtn');
+        const ownerPasswordSetupSubmitBtn = document.getElementById('ownerPasswordSetupSubmitBtn');
+        const ownerPasswordSetupStatus = document.getElementById('ownerPasswordSetupStatus');
+
+        const OWNER_UID = '7iq1TKUldaO6n5Vl1Xz8TL3Voyv1';
+        const OWNER_EMAIL = 'javicancas83@gmail.com';
+
+        function showOwnerPasswordStatus(message, type = 'error') {
+            ownerPasswordSetupStatus.textContent = message;
+            ownerPasswordSetupStatus.classList.remove(
+                'hidden',
+                'bg-rose-50',
+                'text-rose-700',
+                'bg-emerald-50',
+                'text-emerald-700'
+            );
+
+            ownerPasswordSetupStatus.classList.add(
+                type === 'success' ? 'bg-emerald-50' : 'bg-rose-50',
+                type === 'success' ? 'text-emerald-700' : 'text-rose-700'
+            );
         }
 
-        function setupFirestoreListeners() {
-            if (!db) return;
-            onSnapshot(collection(db, 'events'), (snapshot) => {
-                window.eventsList = [];
-                snapshot.forEach(docSnap => window.eventsList.push({ id: docSnap.id, ...docSnap.data() }));
-                renderAll();
-            });
-
-            onSnapshot(collection(db, 'milestones'), (snapshot) => {
-                window.milestonesList = [];
-                snapshot.forEach(docSnap => window.milestonesList.push({ id: docSnap.id, ...docSnap.data() }));
-                renderAll();
-            });
+        function closeOwnerPasswordModal() {
+            ownerPasswordSetupModal.classList.add('hidden');
+            ownerPasswordSetupForm.reset();
+            ownerPasswordSetupStatus.classList.add('hidden');
+            ownerPasswordSetupSubmitBtn.disabled = false;
         }
 
-        function loadLocalData() {
-            window.eventsList = JSON.parse(localStorage.getItem('local_events') || '[]');
-            window.milestonesList = JSON.parse(localStorage.getItem('local_milestones') || '[]');
+        const openOwnerPasswordSetup = () => {
+            const user = auth.currentUser;
+
+            if (
+                !user ||
+                user.uid !== OWNER_UID ||
+                currentRole !== 'owner'
+            ) {
+                showAuthStatus('No tienes autorización para realizar esta operación.');
+                return;
+            }
+
+            ownerPasswordSetupModal.classList.remove('hidden');
+        };
+
+        ownerPasswordSetupBtn.addEventListener('click', openOwnerPasswordSetup);
+        document.getElementById('ownerPasswordSetupBtnDesktop')
+            ?.addEventListener('click', openOwnerPasswordSetup);
+
+        ownerPasswordSetupCloseBtn.addEventListener('click', closeOwnerPasswordModal);
+        ownerPasswordSetupCancelBtn.addEventListener('click', closeOwnerPasswordModal);
+
+ownerPasswordSetupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+    const password = document.getElementById('ownerNewPassword').value;
+    const confirmPassword = document.getElementById('ownerConfirmPassword').value;
+
+    if (!user || user.uid !== OWNER_UID || currentRole !== 'owner') {
+        showOwnerPasswordStatus('Sesión no autorizada.');
+        return;
+    }
+
+    if (user.email !== OWNER_EMAIL || user.emailVerified !== true) {
+        showOwnerPasswordStatus('La cuenta del propietario no coincide o no está verificada.');
+        return;
+    }
+
+    if (password.length < 6) {
+        showOwnerPasswordStatus('La contraseña debe tener al menos 6 caracteres.');
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showOwnerPasswordStatus('Las contraseñas no coinciden.');
+        return;
+    }
+
+    const hasGoogle = user.providerData.some(
+        provider => provider.providerId === 'google.com'
+    );
+
+    const hasPassword = user.providerData.some(
+        provider => provider.providerId === 'password'
+    );
+
+    if (!hasGoogle || hasPassword) {
+        showOwnerPasswordStatus(
+            hasPassword
+                ? 'Esta cuenta ya tiene una contraseña vinculada.'
+                : 'No se ha encontrado el proveedor Google esperado.'
+        );
+        return;
+    }
+
+    ownerPasswordSetupSubmitBtn.disabled = true;
+    showOwnerPasswordStatus('Comprobando autorización...', 'success');
+
+    try {
+        // Confirmar nuevamente la membresía en Firestore.
+        const memberRef = doc(db, 'members', user.uid);
+        const memberSnapshot = await getDoc(memberRef);
+
+        if (!memberSnapshot.exists()) {
+            throw new Error('owner-membership-not-found');
+        }
+
+        const memberData = memberSnapshot.data();
+
+        if (
+            memberData.active !== true ||
+            memberData.role !== 'owner'
+        ) {
+            throw new Error('owner-membership-invalid');
+        }
+
+        // Crear la credencial sin crear un usuario nuevo.
+        const credential = EmailAuthProvider.credential(
+            OWNER_EMAIL,
+            password
+        );
+
+        const originalUid = user.uid;
+
+        // Vincular contraseña a la cuenta Google existente.
+        const linkResult = await linkWithCredential(user, credential);
+        const updatedUser = linkResult.user;
+
+        // Recargar los datos del usuario devuelto por Firebase.
+        await updatedUser.reload();
+
+        if (updatedUser.uid !== originalUid) {
+            throw new Error('uid-verification-failed');
+        }
+
+        const passwordLinked = updatedUser.providerData.some(
+            provider => provider.providerId === 'password'
+        );
+
+        if (!passwordLinked) {
+            throw new Error('password-provider-not-confirmed');
+        }
+
+        currentUser = updatedUser;
+
+        ownerPasswordSetupBtn.classList.add('hidden');
+        document.getElementById('ownerPasswordSetupBtnDesktop')?.classList.add('hidden');
+
+        showOwnerPasswordStatus(
+            'Contraseña vinculada correctamente. Se conserva tu cuenta original.',
+            'success'
+        );
+
+        ownerPasswordSetupSubmitBtn.textContent = 'Contraseña vinculada';
+        ownerPasswordSetupSubmitBtn.disabled = true;
+
+        console.info(
+            'Cronogel: contraseña vinculada. UID original conservado.'
+        );
+
+    } catch (error) {
+        console.error('Error vinculando contraseña:', error);
+
+        const messages = {
+            'owner-membership-not-found':
+                'No se ha encontrado la membresía del propietario.',
+            'owner-membership-invalid':
+                'La membresía del propietario no está activa o no tiene el rol correcto.',
+            'uid-verification-failed':
+                'No se ha podido confirmar la identidad original. Contacta con soporte.',
+            'password-provider-not-confirmed':
+                'Firebase no ha confirmado la vinculación de la contraseña.',
+            'auth/credential-already-in-use':
+                'Este correo ya está vinculado a otra cuenta. No se ha realizado ninguna fusión.',
+            'auth/email-already-in-use':
+                'Este correo ya está asociado a otra cuenta.',
+            'auth/provider-already-linked':
+                'La cuenta ya tiene este método de acceso vinculado.',
+            'auth/weak-password':
+                'La contraseña no cumple los requisitos de seguridad.',
+            'auth/requires-recent-login':
+                'Por seguridad, cierra sesión y vuelve a entrar con Google antes de intentarlo.',
+            'auth/network-request-failed':
+                'Error de conexión. Inténtalo de nuevo.'
+        };
+
+        showOwnerPasswordStatus(
+            messages[error.code || error.message] ||
+            'No se pudo vincular la contraseña. No se ha creado otra cuenta.'
+        );
+
+    } finally {
+        const passwordIsLinked = auth.currentUser?.providerData.some(
+            provider => provider.providerId === 'password'
+        );
+
+        ownerPasswordSetupSubmitBtn.disabled = Boolean(passwordIsLinked);
+    }
+});
+
+        // VERIFICACIÓN DEL CORREO ELECTRÓNICO
+        const resendVerificationBtn = document.getElementById('resendVerificationBtn');
+        const confirmVerificationBtn = document.getElementById('confirmVerificationBtn');
+        const verificationActions = document.getElementById('emailVerificationActions');
+
+        resendVerificationBtn.addEventListener('click', async () => {
+            if (!auth.currentUser) {
+                showAuthStatus('Primero debes iniciar sesión.');
+                return;
+            }
+
+            resendVerificationBtn.disabled = true;
+
+            try {
+                await sendEmailVerification(auth.currentUser);
+                showAuthStatus('Correo de verificación enviado. Revisa tu bandeja de entrada y spam.');
+            } catch (error) {
+                console.error('Error enviando verificación:', error);
+                showAuthStatus('No se pudo enviar el correo. Inténtalo más tarde.');
+            } finally {
+                resendVerificationBtn.disabled = false;
+            }
+        });
+
+        confirmVerificationBtn.addEventListener('click', async () => {
+            if (!auth.currentUser) {
+                showAuthStatus('Primero debes iniciar sesión.');
+                return;
+            }
+
+            confirmVerificationBtn.disabled = true;
+
+            try {
+                await auth.currentUser.reload();
+
+                if (auth.currentUser.emailVerified !== true) {
+                    showAuthStatus('El correo todavía no aparece como verificado. Inténtalo de nuevo.');
+                    return;
+                }
+
+                await auth.currentUser.getIdToken(true);
+                verificationActions.classList.add('hidden');
+
+                await checkUserMembership(auth.currentUser);
+            } catch (error) {
+                console.error('Error comprobando verificación:', error);
+                showAuthStatus('No se pudo comprobar la verificación. Inténtalo de nuevo.');
+            } finally {
+                confirmVerificationBtn.disabled = false;
+            }
+        });
+
+
+
+        onAuthStateChanged(auth, async (user) => {
+            // Invalidar consultas de membresía de sesiones anteriores.
+            membershipCheckId++;
+
+            // Evitar conservar datos o listeners de una sesión anterior.
+            stopFirestoreListeners();
+            window.eventsList = [];
+            window.milestonesList = [];
+
+            currentUser = user;
+
+            const headerSignOutBtn = document.getElementById('headerSignOutBtn');
+            const headerSignOutBtnDesktop = document.getElementById('headerSignOutBtnDesktop');
+            const ownerPasswordSetupBtn = document.getElementById('ownerPasswordSetupBtn');
+            const ownerPasswordSetupBtnDesktop = document.getElementById('ownerPasswordSetupBtnDesktop');
+
+            headerSignOutBtn.classList.toggle('hidden', !user);
+            headerSignOutBtnDesktop?.classList.toggle('hidden', !user);
+            ownerPasswordSetupBtn.classList.add('hidden');
+            ownerPasswordSetupBtnDesktop?.classList.add('hidden');
+
+            currentRole = null;
+
+            updateRoleUI();
             renderAll();
+
+            if (!user) {
+                // Conservar el correo, pero limpiar siempre la contraseña.
+                document.getElementById('loginPassword').value = '';
+
+                document.getElementById('authGate').classList.remove('hidden');
+                document.getElementById('authUserInfo').classList.add('hidden');
+
+                showAuthStatus('Identifícate con tu cuenta de Google.');
+                updateSyncUI('cloud', 'Sin sesión');
+                return;
+            }
+
+
+    try {
+        await checkUserMembership(user);
+    } catch (error) {
+        console.error('Error verificando membresía:', error);
+
+        stopFirestoreListeners();
+        window.eventsList = [];
+        window.milestonesList = [];
+
+        currentRole = null;
+        ownerPasswordSetupBtn.classList.add('hidden');
+        document.getElementById('ownerPasswordSetupBtnDesktop')?.classList.add('hidden');
+
+        updateRoleUI();
+        renderAll();
+
+        document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('authUserInfo').classList.add('hidden');
+
+        showAuthStatus(
+            'No se pudo verificar tu autorización. Inténtalo de nuevo.'
+        );
+        updateSyncUI('cloud', 'Error de autorización');
+    }
+});
+
+
+    } catch (error) {
+        console.error('Error inicializando Firebase:', error);
+        showAuthStatus('No se pudo conectar con Firebase.');
+    }
+}
+        function updateSyncUI(mode, label) {
+            const buttons = [
+                document.getElementById('syncStatusBtn'),
+                document.getElementById('syncStatusBtnDesktop')
+            ].filter(Boolean);
+
+            const isConnected = mode === 'cloud' && label === 'Firebase Conectado';
+            const color = isConnected
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200';
+
+            const icon = isConnected
+                ? 'fa-circle text-emerald-500'
+                : 'fa-triangle-exclamation text-amber-500';
+
+            buttons.forEach((btn) => {
+                btn.innerHTML = `<i class="fa-solid ${icon} mr-1.5 text-[8px]"></i> ${label}`;
+                btn.className = btn.id === 'syncStatusBtnDesktop'
+                    ? `hidden xl:inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-medium ${color}`
+                    : `items-center px-3 py-2 rounded-lg text-xs font-medium ${color}`;
+            });
         }
+
+function setupFirestoreListeners() {
+    if (!db || !currentUser || !currentRole) return;
+
+    // Identificar la sesión que crea estos listeners.
+    const listenerSessionId = membershipCheckId;
+    const listenerUid = currentUser.uid;
+
+    const isCurrentSession = () => (
+        listenerSessionId === membershipCheckId &&
+        currentUser?.uid === listenerUid &&
+        auth?.currentUser?.uid === listenerUid &&
+        currentRole !== null
+    );
+
+    // Evitar listeners duplicados.
+    stopDataListeners();
+
+    function handleListenerError(error, source) {
+        // Ignorar errores de listeners pertenecientes a sesiones antiguas.
+        if (!isCurrentSession()) return;
+
+        console.error(
+            `Error en listener de ${source}:`,
+            error
+        );
+
+        if (error.code === 'permission-denied') {
+            stopDataListeners();
+
+            currentRole = null;
+
+            window.eventsList = [];
+            window.milestonesList = [];
+
+            updateRoleUI();
+            renderAll();
+
+            document.getElementById('authGate').classList.remove('hidden');
+            document.getElementById('authUserInfo').classList.add('hidden');
+
+            showAuthStatus(
+                'Se ha perdido la autorización para acceder a los datos.'
+            );
+
+            updateSyncUI('cloud', 'Acceso denegado');
+            return;
+        }
+
+        if (source === 'eventos') {
+            firestoreEventsReady = false;
+            window.eventsList = [];
+        } else if (source === 'hitos') {
+            firestoreMilestonesReady = false;
+            window.milestonesList = [];
+        }
+
+        renderAll();
+        updateSyncUI('cloud', 'Error de sincronización');
+
+        showToast(
+            `Error al sincronizar ${source}.`,
+            'error'
+        );
+    }
+
+    // Escuchar eventos.
+    unsubscribeEventsListener = onSnapshot(
+        collection(db, 'events'),
+        (snapshot) => {
+            if (!isCurrentSession()) return;
+
+            window.eventsList = [];
+
+            snapshot.forEach(docSnap => {
+                window.eventsList.push({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                });
+            });
+
+            firestoreEventsReady = true;
+            renderAll();
+        },
+        (error) => handleListenerError(error, 'eventos')
+    );
+
+    // Escuchar hitos.
+    unsubscribeMilestonesListener = onSnapshot(
+        collection(db, 'milestones'),
+        (snapshot) => {
+            if (!isCurrentSession()) return;
+
+            window.milestonesList = [];
+
+            snapshot.forEach(docSnap => {
+                window.milestonesList.push({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                });
+            });
+
+            firestoreMilestonesReady = true;
+            renderAll();
+        },
+        (error) => handleListenerError(error, 'hitos')
+    );
+}
+
 
         window.exportJSONData = function() {
+            if (
+                !currentUser ||
+                !currentRole ||
+                !firestoreEventsReady ||
+                !firestoreMilestonesReady
+            ) {
+                showToast(
+                    'No se puede exportar: la sesión o la carga de datos no está lista.',
+                    'error'
+                );
+                return;
+            }
+
             const data = {
                 events: window.eventsList,
                 milestones: window.milestonesList,
@@ -513,34 +1629,6 @@
             showToast('Backup JSON exportado', 'success');
         }
 
-        window.triggerImportJSON = function() {
-            document.getElementById('jsonFileInput').click();
-        }
-
-        window.importJSONData = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.events && Array.isArray(data.events)) {
-                        window.eventsList = data.events;
-                        localStorage.setItem('local_events', JSON.stringify(data.events));
-                    }
-                    if (data.milestones && Array.isArray(data.milestones)) {
-                        window.milestonesList = data.milestones;
-                        localStorage.setItem('local_milestones', JSON.stringify(data.milestones));
-                    }
-                    renderAll();
-                    showToast('Datos importados correctamente', 'success');
-                } catch(err) {
-                    showToast('Error al leer el archivo JSON', 'error');
-                }
-            };
-            reader.readAsText(file);
-        }
-
         window.toggleTouchTooltip = function(el) {
             document.querySelectorAll('.has-tooltip.active-touch').forEach(item => {
                 if (item !== el) item.classList.remove('active-touch');
@@ -551,7 +1639,7 @@
         window.renderAll = function() {
             document.getElementById('currentYearLabel').textContent = window.currentYear;
             document.querySelectorAll('.timeline-year-label').forEach(el => el.textContent = window.currentYear);
-            
+
             renderColorPaletteUI();
             renderCalendarGrid();
             renderTimelineView();
@@ -577,8 +1665,8 @@
                 const mobBtn = document.getElementById(`mobTabBtn-${t}`);
                 if (el) el.classList.toggle('hidden', t !== tabName);
                 if (btn) {
-                    btn.className = t === tabName 
-                        ? 'px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm transition font-medium' 
+                    btn.className = t === tabName
+                        ? 'px-3 py-1.5 rounded-md bg-white text-indigo-600 shadow-sm transition font-medium'
                         : 'px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition font-medium';
                 }
                 if (mobBtn) {
@@ -592,11 +1680,14 @@
         function renderColorPaletteUI() {
             const container = document.getElementById('colorPaletteContainer');
             if (!container) return;
+
             const currentSelected = document.getElementById('eventColor').value || 'indigo';
-            
+
             container.innerHTML = window.colorPalette.map(c => `
-                <button type="button" onclick="selectPaletteColor('${c.id}')" 
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition ${c.bg} ${currentSelected === c.id ? 'ring-4 ring-offset-2 ring-indigo-500 scale-110' : 'opacity-80 hover:opacity-100'}">
+                <button
+                    type="button"
+                    ${eventModalReadOnly ? 'disabled' : `onclick="selectPaletteColor('${c.id}')"` }
+                    class="w-7 h-7 rounded-full flex items-center justify-center transition ${c.bg} ${currentSelected === c.id ? 'ring-4 ring-offset-2 ring-indigo-500 scale-110' : 'opacity-80'} ${eventModalReadOnly ? 'cursor-default' : 'hover:opacity-100'}">
                     ${currentSelected === c.id ? '<i class="fa-solid fa-check text-white text-xs"></i>' : ''}
                 </button>
             `).join('');
@@ -640,7 +1731,7 @@
 
                 const firstDay = new Date(window.currentYear, month, 1);
                 let startingDay = firstDay.getDay() - 1;
-                if (startingDay === -1) startingDay = 6; 
+                if (startingDay === -1) startingDay = 6;
                 const daysInMonth = new Date(window.currentYear, month + 1, 0).getDate();
 
                 for (let i = 0; i < startingDay; i++) daysGrid += `<div class="h-14 sm:h-16"></div>`;
@@ -710,7 +1801,7 @@
 
             const isLeap = (year) => (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
             const totalDays = isLeap(window.currentYear) ? 366 : 365;
-            const pxPerDay = 10; 
+            const pxPerDay = 10;
             const totalWidthPx = totalDays * pxPerDay;
 
             document.getElementById('timelineDayRuleWrapper').style.width = `${totalWidthPx}px`;
@@ -747,8 +1838,8 @@
                 const durationPx = Math.max(12, (endDayIdx - startDayIdx) * pxPerDay);
                 const col = getColorObj(evt.color);
 
-                labelsHtml += `<div class="absolute top-1/2 transform -translate-y-1/2 h-2.5 rounded-full border border-white/60 opacity-90 shadow-xs z-20" 
-                                    style="left: ${startPx}px; width: ${durationPx}px; background-color: ${col.hex};" 
+                labelsHtml += `<div class="absolute top-1/2 transform -translate-y-1/2 h-2.5 rounded-full border border-white/60 opacity-90 shadow-xs z-20"
+                                    style="left: ${startPx}px; width: ${durationPx}px; background-color: ${col.hex};"
                                     title="${evt.eventTitle} (${formatDisplayDate(evt.eventStart)} al ${formatDisplayDate(evt.eventEnd)})"></div>`;
             });
 
@@ -800,13 +1891,13 @@
 
                         <!-- Bloque Rectangular Vertical (180px alto) -->
                         <div onclick="toggleTouchTooltip(this)" tabIndex="0"
-                             class="absolute ${count > 1 ? '-top-[250px]' : '-top-[230px]'} transform -translate-x-1/2 has-tooltip cursor-pointer z-20 flex flex-col items-center justify-between p-2 rounded-xl text-white shadow-md border border-white/20" 
+                             class="absolute ${count > 1 ? '-top-[250px]' : '-top-[230px]'} transform -translate-x-1/2 has-tooltip cursor-pointer z-20 flex flex-col items-center justify-between p-2 rounded-xl text-white shadow-md border border-white/20"
                              style="left: ${offset}px; width: ${blockWidth}px; height: 180px; background-color: ${col.hex};">
-                            
+
                             <span class="text-[9px] font-black uppercase tracking-tighter bg-white/20 px-1 py-0.5 rounded text-center w-full">
                                 ${isStart ? 'INI' : 'FIN'}
                             </span>
-                            
+
                             <!-- Texto Vertical Ampliado -->
                             <div class="vertical-text text-xs font-bold tracking-wider my-auto text-center overflow-hidden max-h-[125px]">
                                 ${abbrev} - ${item.evt.eventTitle}
@@ -897,13 +1988,13 @@
 
                         <!-- Bloque Rectangular Vertical Inferior (180px alto) -->
                         <div onclick="toggleTouchTooltip(this)" tabIndex="0"
-                             class="absolute ${count > 1 ? 'top-16' : 'top-12'} transform -translate-x-1/2 has-tooltip cursor-pointer z-20 flex flex-col items-center justify-between p-2 rounded-xl text-white shadow-md border border-white/20" 
+                             class="absolute ${count > 1 ? 'top-16' : 'top-12'} transform -translate-x-1/2 has-tooltip cursor-pointer z-20 flex flex-col items-center justify-between p-2 rounded-xl text-white shadow-md border border-white/20"
                              style="left: ${offset}px; width: ${blockWidth}px; height: 180px; background-color: ${item.colorHex};">
-                            
+
                             <span class="text-[9px] font-black uppercase tracking-tighter bg-white/20 px-1 py-0.5 rounded text-center w-full">
                                 ${isMain ? '🚩' : '📌'}
                             </span>
-                            
+
                             <div class="vertical-text text-xs font-bold tracking-wider my-auto text-center overflow-hidden max-h-[125px]">
                                 ${item.abbrev} - ${item.title}
                             </div>
@@ -936,9 +2027,9 @@
             const container = document.getElementById('quarterSelectorButtons');
             if (!container) return;
             const qNames = ['Q1 (Ene-Mar)', 'Q2 (Abr-Jun)', 'Q3 (Jul-Sep)', 'Q4 (Oct-Dic)'];
-            
+
             container.innerHTML = qNames.map((name, idx) => `
-                <button onclick="setQuarter(${idx})" 
+                <button onclick="setQuarter(${idx})"
                         class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition ${window.selectedQuarter === idx ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
                     ${name}
                 </button>
@@ -976,7 +2067,7 @@
             activeEventsInQ.forEach(evt => {
                 const col = getColorObj(evt.color);
                 const subHitosInQ = (evt.subMilestones || []).filter(sm => sm.date >= qStartStr && sm.date <= qEndStr);
-                
+
                 let subHitosListHtml = '';
                 if (subHitosInQ.length > 0) {
                     subHitosListHtml = `<div class="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5">
@@ -1030,8 +2121,16 @@
             if (!container) return;
 
             const searchTerm = (document.getElementById('repoSearchInput')?.value || '').toLowerCase();
-            const filteredEvents = window.eventsList.filter(e => (e.eventTitle || '').toLowerCase().includes(searchTerm) || (e.abbrev || '').toLowerCase().includes(searchTerm));
-            const filteredMilestones = window.milestonesList.filter(m => (m.milestoneTitle || '').toLowerCase().includes(searchTerm) || (m.abbrev || '').toLowerCase().includes(searchTerm));
+
+            const filteredEvents = window.eventsList.filter(e =>
+                (e.eventTitle || '').toLowerCase().includes(searchTerm) ||
+                (e.abbrev || '').toLowerCase().includes(searchTerm)
+            );
+
+            const filteredMilestones = window.milestonesList.filter(m =>
+                (m.milestoneTitle || '').toLowerCase().includes(searchTerm) ||
+                (m.abbrev || '').toLowerCase().includes(searchTerm)
+            );
 
             if (filteredEvents.length === 0 && filteredMilestones.length === 0) {
                 container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">No se encontraron registros.</div>`;
@@ -1039,8 +2138,10 @@
             }
 
             let html = '';
+
             filteredEvents.forEach(evt => {
                 const col = getColorObj(evt.color);
+
                 html += `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1">
                         <div class="flex items-center space-x-2">
@@ -1050,9 +2151,20 @@
                         </div>
                         <p class="text-xs text-slate-500"><i class="fa-regular fa-calendar mr-1"></i> ${formatDisplayDate(evt.eventStart)} al ${formatDisplayDate(evt.eventEnd)}</p>
                     </div>
+
                     <div class="flex items-center space-x-2 self-end sm:self-auto">
-                        <button onclick="editEvent('${evt.id}')" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen mr-1"></i> Editar</button>
-                        <button onclick="deleteEventStore('${evt.id}')" class="px-2.5 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash mr-1"></i> Borrar</button>
+                        ${hasPermission('canEdit') ? `
+                            <button onclick="editEvent('${evt.id}')" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-pen mr-1"></i> Editar
+                            </button>
+                            <button onclick="deleteEventStore('${evt.id}')" class="px-2.5 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-trash mr-1"></i> Borrar
+                            </button>
+                        ` : `
+                            <button onclick="viewEvent('${evt.id}')" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-eye mr-1"></i> Consultar
+                            </button>
+                        `}
                     </div>
                 </div>`;
             });
@@ -1067,10 +2179,17 @@
                         </div>
                         <p class="text-xs text-slate-600"><i class="fa-regular fa-calendar mr-1"></i> ${formatDisplayDate(ms.milestoneDate)} - ${ms.milestoneComment}</p>
                     </div>
-                    <div class="flex items-center space-x-2 self-end sm:self-auto">
-                        <button onclick="editMilestone('${ms.id}')" class="px-2.5 py-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen mr-1"></i> Editar</button>
-                        <button onclick="deleteMilestoneStore('${ms.id}')" class="px-2.5 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash mr-1"></i> Borrar</button>
-                    </div>
+
+                    ${hasPermission('canEdit') ? `
+                        <div class="flex items-center space-x-2 self-end sm:self-auto">
+                            <button onclick="editMilestone('${ms.id}')" class="px-2.5 py-1.5 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-pen mr-1"></i> Editar
+                            </button>
+                            <button onclick="deleteMilestoneStore('${ms.id}')" class="px-2.5 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-trash mr-1"></i> Borrar
+                            </button>
+                        </div>
+                    ` : ''}
                 </div>`;
             });
 
@@ -1082,22 +2201,35 @@
             if (!container) return;
 
             const mainMilestones = window.milestonesList.map(m => ({
-                id: m.id, type: 'main', title: m.milestoneTitle, date: m.milestoneDate, comment: m.milestoneComment, abbrev: m.abbrev
+                id: m.id,
+                type: 'main',
+                title: m.milestoneTitle,
+                date: m.milestoneDate,
+                comment: m.milestoneComment,
+                abbrev: m.abbrev
             }));
 
             const eventSubMilestones = [];
+
             window.eventsList.forEach(evt => {
                 (evt.subMilestones || []).forEach(sm => {
                     if (sm.title && sm.date) {
                         eventSubMilestones.push({
-                            id: evt.id, type: 'sub', title: sm.title, date: sm.date,
-                            comment: `Mini-hito dentro del evento: "${evt.eventTitle}"`, parentEventId: evt.id, completed: sm.completed, abbrev: evt.abbrev
+                            id: evt.id,
+                            type: 'sub',
+                            title: sm.title,
+                            date: sm.date,
+                            comment: `Mini-hito dentro del evento: "${evt.eventTitle}"`,
+                            parentEventId: evt.id,
+                            completed: sm.completed,
+                            abbrev: evt.abbrev
                         });
                     }
                 });
             });
 
-            const combined = [...mainMilestones, ...eventSubMilestones].sort((a, b) => a.date.localeCompare(b.date));
+            const combined = [...mainMilestones, ...eventSubMilestones]
+                .sort((a, b) => a.date.localeCompare(b.date));
 
             if (combined.length === 0) {
                 container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">No hay hitos ni notas registradas.</div>`;
@@ -1118,10 +2250,17 @@
                                 <p class="text-xs text-slate-600 mt-0.5">${item.comment}</p>
                             </div>
                         </div>
-                        <div class="flex items-center space-x-1 self-end sm:self-auto">
-                            <button onclick="editMilestone('${item.id}')" class="p-2 text-slate-400 hover:text-emerald-600"><i class="fa-solid fa-pen text-xs"></i></button>
-                            <button onclick="deleteMilestoneStore('${item.id}')" class="p-2 text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
-                        </div>
+
+                        ${hasPermission('canEdit') ? `
+                            <div class="flex items-center space-x-1 self-end sm:self-auto">
+                                <button onclick="editMilestone('${item.id}')" class="p-2 text-slate-400 hover:text-emerald-600">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="deleteMilestoneStore('${item.id}')" class="p-2 text-slate-400 hover:text-red-600">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>`;
                 } else {
                     return `<div class="flex flex-col sm:flex-row sm:items-start justify-between p-4 rounded-xl border border-amber-200 wooden-badge shadow-xs gap-3">
@@ -1136,26 +2275,50 @@
                                 <p class="text-xs text-amber-900/80 mt-0.5">${item.comment}</p>
                             </div>
                         </div>
+
                         <div class="flex items-center space-x-1 self-end sm:self-auto">
-                            <button onclick="editEvent('${item.parentEventId}')" class="px-3 py-1.5 bg-amber-200/90 text-amber-950 rounded-lg text-xs font-bold hover:bg-amber-300 transition">Ver Evento</button>
+                            <button onclick="viewEvent('${item.parentEventId}')" class="px-3 py-1.5 bg-amber-200/90 text-amber-950 rounded-lg text-xs font-bold hover:bg-amber-300 transition">
+                                Ver Evento
+                            </button>
                         </div>
                     </div>`;
                 }
             }).join('');
         }
-
-        window.addSubMilestoneInput = function(title = '', date = '', completed = false) {
+        window.addSubMilestoneInput = function(title = '', date = '', completed = false, readOnly = false) {
             const container = document.getElementById('subMilestonesContainer');
             const div = document.createElement('div');
+
             div.className = 'flex items-center space-x-2 bg-slate-50 p-2 rounded-lg border border-slate-200 sub-milestone-row';
+
             div.innerHTML = `
-                <input type="checkbox" ${completed ? 'checked' : ''} class="sub-ms-complete rounded text-indigo-600 shrink-0">
-                <input type="text" value="${title}" placeholder="Título del mini hito" class="sub-ms-title flex-1 px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none min-w-0">
-                <input type="date" value="${date}" class="sub-ms-date text-xs border border-slate-300 rounded px-1 py-1 focus:outline-none shrink-0">
-                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700 px-1 text-xs shrink-0"><i class="fa-solid fa-xmark"></i></button>
-            `;
-            container.appendChild(div);
-        }
+                <input type="checkbox"
+                ${completed ? 'checked' : ''}
+                ${readOnly ? 'disabled' : ''}
+                class="sub-ms-complete rounded text-indigo-600 shrink-0">
+
+            <input type="text"
+                value="${title}"
+                placeholder="Título del mini hito"
+                ${readOnly ? 'disabled' : ''}
+                class="sub-ms-title flex-1 px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none min-w-0">
+
+            <input type="date"
+                value="${date}"
+                ${readOnly ? 'disabled' : ''}
+                class="sub-ms-date text-xs border border-slate-300 rounded px-1 py-1 focus:outline-none shrink-0">
+
+            ${readOnly ? '' : `
+                <button type="button"
+                    onclick="this.parentElement.remove()"
+                    class="text-red-500 hover:text-red-700 px-1 text-xs shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `}
+        `;
+
+        container.appendChild(div);
+    }
 
         function getSubMilestonesFromForm() {
             const rows = document.querySelectorAll('.sub-milestone-row');
@@ -1169,72 +2332,135 @@
             return subMilestones;
         }
 
-        window.saveEventToStore = async function(eventData) {
-            try {
-                const id = eventData.id || 'evt_' + Date.now();
-                eventData.id = id;
-                if (db) { await setDoc(doc(db, 'events', id), eventData); } else { saveEventLocal(eventData); }
-                showToast('Evento guardado correctamente', 'success');
-            } catch (err) { saveEventLocal(eventData); }
-        }
 
-        function saveEventLocal(eventData) {
-            if (!eventData.id) eventData.id = 'evt_' + Date.now();
-            const idx = window.eventsList.findIndex(e => e.id === eventData.id);
-            if (idx !== -1) window.eventsList[idx] = eventData;
-            else window.eventsList.push(eventData);
-            localStorage.setItem('local_events', JSON.stringify(window.eventsList));
-            renderAll();
-        }
+window.saveEventToStore = async function(eventData) {
+    if (!requirePermission('canEdit')) return false;
+    if (!db || !currentUser || !currentRole) {
+        showToast('No hay una sesión colaborativa válida.', 'error');
+        return false;
+    }
 
-        window.deleteEventStore = async function(id) {
-            try {
-                if (db) await deleteDoc(doc(db, 'events', id)); else deleteEventLocal(id);
-                showToast('Evento eliminado', 'info');
-            } catch (err) { deleteEventLocal(id); }
-        }
+    try {
+        const id = eventData.id || 'evt_' + Date.now();
+        const dataToSave = { ...eventData, id };
 
-        function deleteEventLocal(id) {
-            window.eventsList = window.eventsList.filter(e => e.id !== id);
-            localStorage.setItem('local_events', JSON.stringify(window.eventsList));
-            renderAll();
-        }
+        await setDoc(doc(db, 'events', id), dataToSave);
 
-        window.saveMilestoneStore = async function(milestoneData) {
-            try {
-                const id = milestoneData.id || 'ms_' + Date.now();
-                milestoneData.id = id;
-                if (db) { await setDoc(doc(db, 'milestones', id), milestoneData); } else { saveMilestoneLocal(milestoneData); }
-                showToast('Hito guardado correctamente', 'success');
-            } catch (err) { saveMilestoneLocal(milestoneData); }
-        }
+        showToast('Evento guardado correctamente', 'success');
+        return true;
+    } catch (err) {
+        console.error('Error guardando evento:', err);
+        showToast('No se pudo guardar el evento en la nube.', 'error');
+        return false;
+    }
+}
 
-        function saveMilestoneLocal(milestoneData) {
-            if (!milestoneData.id) milestoneData.id = 'ms_' + Date.now();
-            const idx = window.milestonesList.findIndex(m => m.id === milestoneData.id);
-            if (idx !== -1) window.milestonesList[idx] = milestoneData;
-            else window.milestonesList.push(milestoneData);
-            localStorage.setItem('local_milestones', JSON.stringify(window.milestonesList));
-            renderAll();
-        }
 
-        window.deleteMilestoneStore = async function(id) {
-            try {
-                if (db) await deleteDoc(doc(db, 'milestones', id)); else deleteMilestoneLocal(id);
-                showToast('Hito eliminado', 'info');
-            } catch (err) { deleteMilestoneLocal(id); }
-        }
+window.deleteEventStore = async function(id) {
+    if (!requirePermission('canEdit')) return false;
+    if (!db || !currentUser || !currentRole) {
+        showToast('No hay una sesión colaborativa válida.', 'error');
+        return false;
+    }
 
-        function deleteMilestoneLocal(id) {
-            window.milestonesList = window.milestonesList.filter(m => m.id !== id);
-            localStorage.setItem('local_milestones', JSON.stringify(window.milestonesList));
-            renderAll();
-        }
+    try {
+        await deleteDoc(doc(db, 'events', id));
+        showToast('Evento eliminado', 'info');
+        return true;
+    } catch (err) {
+        console.error('Error eliminando evento:', err);
+        showToast('No se pudo eliminar el evento de la nube.', 'error');
+        return false;
+    }
+}
 
-        window.openConfigModal = () => document.getElementById('configModal').classList.remove('hidden');
-        window.closeConfigModal = () => document.getElementById('configModal').classList.add('hidden');
 
+window.saveMilestoneStore = async function(milestoneData) {
+    if (!requirePermission('canEdit')) return false;
+    if (!db || !currentUser || !currentRole) {
+        showToast('No hay una sesión colaborativa válida.', 'error');
+        return false;
+    }
+
+    try {
+        const id = milestoneData.id || 'ms_' + Date.now();
+        const dataToSave = { ...milestoneData, id };
+
+        await setDoc(doc(db, 'milestones', id), dataToSave);
+
+        showToast('Hito guardado correctamente', 'success');
+        return true;
+    } catch (err) {
+        console.error('Error guardando hito:', err);
+        showToast('No se pudo guardar el hito en la nube.', 'error');
+        return false;
+    }
+}
+
+
+window.deleteMilestoneStore = async function(id) {
+    if (!requirePermission('canEdit')) return false;
+    if (!db || !currentUser || !currentRole) {
+        showToast('No hay una sesión colaborativa válida.', 'error');
+        return false;
+    }
+
+    try {
+        await deleteDoc(doc(db, 'milestones', id));
+        showToast('Hito eliminado', 'info');
+        return true;
+    } catch (err) {
+        console.error('Error eliminando hito:', err);
+        showToast('No se pudo eliminar el hito de la nube.', 'error');
+        return false;
+    }
+}
+
+        window.closeEventModal = () => {
+            document.getElementById('eventModal').classList.add('hidden');
+            eventModalReadOnly = false;
+        };
+        let eventModalReadOnly = false;
+
+function setEventModalReadOnly(readOnly) {
+    eventModalReadOnly = readOnly;
+
+    const form = document.getElementById('eventForm');
+    if (!form) return;
+
+    // Bloquear todos los campos editables del formulario.
+    form.querySelectorAll(
+        'input:not([type="hidden"]), textarea, select'
+    ).forEach(control => {
+        control.disabled = readOnly;
+    });
+
+    // Ocultar las acciones para añadir mini-hitos.
+    const addSubMilestoneBtn = document.getElementById('eventAddSubMilestoneBtn');
+    if (addSubMilestoneBtn) {
+        addSubMilestoneBtn.classList.toggle('hidden', readOnly);
+    }
+
+    // Ocultar el botón de guardar.
+    const saveBtn = document.getElementById('eventSaveBtn');
+    if (saveBtn) {
+        saveBtn.classList.toggle('hidden', readOnly);
+    }
+
+    // Actualizar el título.
+    const modalTitle = document.getElementById('eventModalTitle');
+    if (modalTitle) {
+        modalTitle.textContent = readOnly
+            ? 'Consultar Evento'
+            : 'Editar Evento';
+    }
+
+    // Actualizar la paleta de colores.
+    renderColorPaletteUI();
+}
         window.openEventModal = function(presetDate = null) {
+            if (!requirePermission('canEdit')) return;
+            setEventModalReadOnly(false);
             document.getElementById('eventId').value = '';
             document.getElementById('eventTitle').value = '';
             document.getElementById('eventAbbrev').value = '';
@@ -1248,11 +2474,17 @@
             renderColorPaletteUI();
             document.getElementById('eventModal').classList.remove('hidden');
         }
-        window.closeEventModal = () => document.getElementById('eventModal').classList.add('hidden');
 
-        window.editEvent = function(id) {
+        function openEventDetails(id, readOnly) {
+            const permission = readOnly ? 'canRead' : 'canEdit';
+
+            if (!requirePermission(permission)) return;
+
             const evt = window.eventsList.find(e => e.id === id);
             if (!evt) return;
+
+            setEventModalReadOnly(readOnly);
+
             document.getElementById('eventId').value = evt.id;
             document.getElementById('eventTitle').value = evt.eventTitle;
             document.getElementById('eventAbbrev').value = evt.abbrev || '';
@@ -1261,37 +2493,63 @@
             document.getElementById('eventColor').value = evt.color || 'indigo';
             document.getElementById('eventCategory').value = evt.category || '';
             document.getElementById('eventDesc').value = evt.description || '';
-            
+
             const container = document.getElementById('subMilestonesContainer');
             container.innerHTML = '';
-            (evt.subMilestones || []).forEach(sm => addSubMilestoneInput(sm.title, sm.date, sm.completed));
 
-            document.getElementById('eventModalTitle').textContent = 'Editar Evento';
+            (evt.subMilestones || []).forEach(sm => {
+                addSubMilestoneInput(
+                    sm.title,
+                    sm.date,
+                    sm.completed,
+                    readOnly
+                );
+            });
+
+            document.getElementById('eventModalTitle').textContent =
+                readOnly ? 'Consultar Evento' : 'Editar Evento';
+
             renderColorPaletteUI();
             document.getElementById('eventModal').classList.remove('hidden');
         }
 
-        window.handleEventSubmit = function(e) {
-            e.preventDefault();
-            const title = document.getElementById('eventTitle').value;
-            let abbrev = document.getElementById('eventAbbrev').value.trim().toUpperCase();
-            if (!abbrev) abbrev = title.substring(0, 3).toUpperCase();
+        window.editEvent = function(id) {
+            openEventDetails(id, false);
+        };
 
-            saveEventToStore({
-                id: document.getElementById('eventId').value || undefined,
-                eventTitle: title,
-                abbrev: abbrev,
-                eventStart: document.getElementById('eventStart').value,
-                eventEnd: document.getElementById('eventEnd').value,
-                color: document.getElementById('eventColor').value,
-                category: document.getElementById('eventCategory').value,
-                description: document.getElementById('eventDesc').value,
-                subMilestones: getSubMilestonesFromForm()
-            });
+        window.viewEvent = function(id) {
+            openEventDetails(id, true);
+        };
+
+        window.handleEventSubmit = async function(e) {
+        if (!requirePermission('canEdit')) return;
+
+        e.preventDefault();
+
+        const title = document.getElementById('eventTitle').value;
+        let abbrev = document.getElementById('eventAbbrev').value.trim().toUpperCase();
+
+        if (!abbrev) abbrev = title.substring(0, 3).toUpperCase();
+
+        const saved = await saveEventToStore({
+            id: document.getElementById('eventId').value || undefined,
+            eventTitle: title,
+            abbrev: abbrev,
+            eventStart: document.getElementById('eventStart').value,
+            eventEnd: document.getElementById('eventEnd').value,
+            color: document.getElementById('eventColor').value,
+            category: document.getElementById('eventCategory').value,
+            description: document.getElementById('eventDesc').value,
+            subMilestones: getSubMilestonesFromForm()
+        });
+
+        if (saved) {
             closeEventModal();
         }
+    }
 
         window.openMilestoneModal = function(presetDate = null) {
+            if (!requirePermission('canEdit')) return;
             document.getElementById('milestoneId').value = '';
             document.getElementById('milestoneTitle').value = '';
             document.getElementById('milestoneAbbrev').value = '';
@@ -1303,6 +2561,7 @@
         window.closeMilestoneModal = () => document.getElementById('milestoneModal').classList.add('hidden');
 
         window.editMilestone = function(id) {
+            if (!requirePermission('canEdit')) return;
             const ms = window.milestonesList.find(m => m.id === id);
             if (!ms) return;
             document.getElementById('milestoneId').value = ms.id;
@@ -1313,22 +2572,28 @@
             document.getElementById('milestoneModalTitle').textContent = 'Editar Hito';
             document.getElementById('milestoneModal').classList.remove('hidden');
         }
+    window.handleMilestoneSubmit = async function(e) {
+        if (!requirePermission('canEdit')) return;
 
-        window.handleMilestoneSubmit = function(e) {
-            e.preventDefault();
-            const title = document.getElementById('milestoneTitle').value;
-            let abbrev = document.getElementById('milestoneAbbrev').value.trim().toUpperCase();
-            if (!abbrev) abbrev = title.substring(0, 3).toUpperCase();
+        e.preventDefault();
 
-            saveMilestoneStore({
-                id: document.getElementById('milestoneId').value || undefined,
-                milestoneTitle: title,
-                abbrev: abbrev,
-                milestoneDate: document.getElementById('milestoneDate').value,
-                milestoneComment: document.getElementById('milestoneComment').value
-            });
+        const title = document.getElementById('milestoneTitle').value;
+        let abbrev = document.getElementById('milestoneAbbrev').value.trim().toUpperCase();
+
+        if (!abbrev) abbrev = title.substring(0, 3).toUpperCase();
+
+        const saved = await saveMilestoneStore({
+            id: document.getElementById('milestoneId').value || undefined,
+            milestoneTitle: title,
+            abbrev: abbrev,
+            milestoneDate: document.getElementById('milestoneDate').value,
+            milestoneComment: document.getElementById('milestoneComment').value
+        });
+
+        if (saved) {
             closeMilestoneModal();
         }
+    };
 
         window.openDayDetails = function(dateStr) {
             window.selectedDateForModal = dateStr;
@@ -1359,10 +2624,12 @@
                         <span class="text-[10px] px-2 py-0.5 rounded font-bold ${col.badge}">${evt.category || 'Evento'}</span>
                     </div>
                     <p class="text-xs text-slate-500">${formatDisplayDate(evt.eventStart)} al ${formatDisplayDate(evt.eventEnd)}</p>
+                    ${hasPermission('canEdit') ? `
                     <div class="flex justify-end space-x-2 pt-2 border-t border-slate-200">
                         <button onclick="closeDayModal(); editEvent('${evt.id}');" class="text-xs text-indigo-600 font-semibold"><i class="fa-solid fa-pen mr-1"></i>Editar</button>
                         <button onclick="closeDayModal(); deleteEventStore('${evt.id}');" class="text-xs text-red-500 font-semibold"><i class="fa-solid fa-trash mr-1"></i>Borrar</button>
                     </div>
+                    ` : ''}
                 </div>`;
             });
 
@@ -1373,10 +2640,12 @@
                             <span class="px-2 py-0.5 rounded text-[10px] font-extrabold text-white uppercase bg-emerald-700">${ms.abbrev || 'HIT'}</span>
                             <span class="font-bold text-emerald-900 text-sm">🚩 ${ms.milestoneTitle}</span>
                         </div>
+                        ${hasPermission('canEdit') ? `
                         <div class="space-x-1">
                             <button onclick="closeDayModal(); editMilestone('${ms.id}');" class="text-xs text-slate-600"><i class="fa-solid fa-pen"></i></button>
                             <button onclick="closeDayModal(); deleteMilestoneStore('${ms.id}');" class="text-xs text-red-500"><i class="fa-solid fa-trash"></i></button>
                         </div>
+                        ` : ''}
                     </div>
                     <p class="text-xs text-slate-600">${ms.milestoneComment}</p>
                 </div>`;
@@ -1386,7 +2655,7 @@
                 contentHtml += `<div class="p-3 rounded-xl border border-amber-200 wooden-badge space-y-1 mb-2">
                     <div class="flex justify-between items-center">
                         <span class="font-bold text-amber-950 text-sm">📌 Mini-Hito: ${sm.title}</span>
-                        <button onclick="closeDayModal(); editEvent('${sm.parentEventId}');" class="text-xs font-bold text-amber-900">Ver Evento</button>
+                        <button onclick="closeDayModal(); viewEvent('${sm.parentEventId}');" class="text-xs font-bold text-amber-900">Ver Evento</button>
                     </div>
                     <p class="text-xs text-amber-900/80">Pertenece al evento: <strong>${sm.parentTitle}</strong></p>
                 </div>`;
